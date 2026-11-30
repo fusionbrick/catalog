@@ -2,12 +2,12 @@ schema: 1
 id: rover
 name: Two-motor rover
 summary: Drive a two-wheel rover from the Live panel with an H-bridge.
-version: 1.0.0
+version: 1.1.0
 category: robotics
 tags: [motors, h-bridge, controls, live]
 license: MIT
 authors: [FusionBrick]
-boards: [esp32-devkitc-cp2102, esp32-devkit-ch340]
+boards: [esp32-devkitc, esp32-doit]
 telemetry: fbserial
 fields:
   - key: LED_PIN

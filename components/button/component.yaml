@@ -1,0 +1,9 @@
+schema: 1
+id: button
+name: Push button
+summary: Momentary switch to GND; use the internal pull-up (INPUT_PULLUP).
+category: input
+pins:
+  - { id: signal, label: Signal, connects: gpio-in }
+  - { id: gnd, label: GND, connects: ground }
+diagram: { symbol: button }

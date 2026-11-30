@@ -1,0 +1,11 @@
+schema: 1
+id: sensor
+name: Analog sensor
+summary: Generic analog sensor (potentiometer, LDR divider, soil moisture…).
+category: sensor
+pins:
+  - { id: out, label: OUT, connects: adc }
+  - { id: vcc, label: VCC, connects: power }
+  - { id: gnd, label: GND, connects: ground }
+electrical: { supply: [3.3V, 5V], notes: On 3.3 V boards keep OUT at or below 3.3 V. }
+diagram: { symbol: sensor }

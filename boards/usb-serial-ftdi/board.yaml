@@ -1,0 +1,18 @@
+# Sources: see sources.md
+schema: 1
+id: usb-serial-ftdi
+name: USB-serial adapter (FTDI FT232R)
+vendor: FTDI (generic)
+aliases:
+- generic-ftdi
+chip: ft232r
+logic: 3.3V
+usb:
+- {vendorId: '0403', productId: '6001', chip: FT232R, note: FTDI default identity; from the previous FusionBrick profile}
+flash: null
+monitor:
+  baud: 115200
+pins:
+  - {name: TX, caps: [uart-tx]}
+  - {name: RX, caps: [uart-rx]}
+  - {name: GND, caps: [ground]}

@@ -1,0 +1,63 @@
+# Sources: see sources.md
+schema: 1
+id: esp32-devkitc
+name: ESP32-DevKitC V4 (38 pins)
+vendor: Espressif
+aliases:
+- esp32-devkitc-cp2102
+chip: esp32
+logic: 3.3V
+usb:
+- {vendorId: 10c4, productId: ea60, chip: CP2102, note: seen on FusionBrick benches; Espressif does not name the bridge chip}
+- {vendorId: 1a86, productId: 55d4, chip: CH9102, note: seen on newer DevKitC batches; not stated by Espressif}
+flash:
+  runner: esptool
+  baud: 460800
+monitor:
+  baud: 115200
+platformio:
+  platform: espressif32
+  board: esp32dev
+  env: esp32dev
+headers:
+- {id: J2, label: left, pins: 19}
+- {id: J3, label: right, pins: 19}
+pins:
+  - {name: 3V3, header: J2, position: 1, caps: [power-3v3]}
+  - {name: EN, header: J2, position: 2, caps: [reset]}
+  - {name: VP, gpio: 36, header: J2, position: 3, caps: [input-only, adc]}
+  - {name: VN, gpio: 39, header: J2, position: 4, caps: [input-only, adc]}
+  - {name: IO34, gpio: 34, header: J2, position: 5, caps: [input-only, adc]}
+  - {name: IO35, gpio: 35, header: J2, position: 6, caps: [input-only, adc]}
+  - {name: IO32, gpio: 32, header: J2, position: 7, caps: [gpio, pwm, adc, touch]}
+  - {name: IO33, gpio: 33, header: J2, position: 8, caps: [gpio, pwm, adc, touch]}
+  - {name: IO25, gpio: 25, header: J2, position: 9, caps: [gpio, pwm, adc, dac], notes: 'ADC2: not available while Wi-Fi is on'}
+  - {name: IO26, gpio: 26, header: J2, position: 10, caps: [gpio, pwm, adc, dac], notes: 'ADC2: not available while Wi-Fi is on'}
+  - {name: IO27, gpio: 27, header: J2, position: 11, caps: [gpio, pwm, adc, touch], notes: 'ADC2: not available while Wi-Fi is on'}
+  - {name: IO14, gpio: 14, header: J2, position: 12, caps: [gpio, pwm, adc, touch], notes: 'ADC2: not available while Wi-Fi is on'}
+  - {name: IO12, gpio: 12, header: J2, position: 13, caps: [gpio, pwm, adc, touch, strapping], notes: 'ADC2: not available while Wi-Fi is on'}
+  - {name: GND, header: J2, position: 14, caps: [ground]}
+  - {name: IO13, gpio: 13, header: J2, position: 15, caps: [gpio, pwm, adc, touch], notes: 'ADC2: not available while Wi-Fi is on'}
+  - {name: D2, gpio: 9, header: J2, position: 16, caps: [flash-reserved], notes: connected to the module's SPI flash; do not use}
+  - {name: D3, gpio: 10, header: J2, position: 17, caps: [flash-reserved], notes: connected to the module's SPI flash; do not use}
+  - {name: CMD, gpio: 11, header: J2, position: 18, caps: [flash-reserved], notes: connected to the module's SPI flash; do not use}
+  - {name: 5V, header: J2, position: 19, caps: [power-5v]}
+  - {name: GND, header: J3, position: 1, caps: [ground]}
+  - {name: IO23, gpio: 23, header: J3, position: 2, caps: [gpio, pwm, spi-mosi]}
+  - {name: IO22, gpio: 22, header: J3, position: 3, caps: [gpio, pwm, i2c-scl]}
+  - {name: TX, gpio: 1, header: J3, position: 4, caps: [gpio, pwm, uart-tx]}
+  - {name: RX, gpio: 3, header: J3, position: 5, caps: [gpio, pwm, uart-rx]}
+  - {name: IO21, gpio: 21, header: J3, position: 6, caps: [gpio, pwm, i2c-sda]}
+  - {name: GND, header: J3, position: 7, caps: [ground]}
+  - {name: IO19, gpio: 19, header: J3, position: 8, caps: [gpio, pwm, spi-miso]}
+  - {name: IO18, gpio: 18, header: J3, position: 9, caps: [gpio, pwm, spi-sck]}
+  - {name: IO5, gpio: 5, header: J3, position: 10, caps: [gpio, pwm, spi-cs, strapping]}
+  - {name: IO17, gpio: 17, header: J3, position: 11, caps: [gpio, pwm], notes: free on WROOM/SOLO-1 modules; used by PSRAM on WROVER}
+  - {name: IO16, gpio: 16, header: J3, position: 12, caps: [gpio, pwm], notes: free on WROOM/SOLO-1 modules; used by PSRAM on WROVER}
+  - {name: IO4, gpio: 4, header: J3, position: 13, caps: [gpio, pwm, adc, touch], notes: 'ADC2: not available while Wi-Fi is on'}
+  - {name: IO0, gpio: 0, header: J3, position: 14, caps: [gpio, pwm, adc, touch, strapping], notes: 'ADC2: not available while Wi-Fi is on'}
+  - {name: IO2, gpio: 2, header: J3, position: 15, caps: [gpio, pwm, adc, touch, strapping], notes: 'ADC2: not available while Wi-Fi is on'}
+  - {name: IO15, gpio: 15, header: J3, position: 16, caps: [gpio, pwm, adc, touch, strapping], notes: 'ADC2: not available while Wi-Fi is on'}
+  - {name: D1, gpio: 8, header: J3, position: 17, caps: [flash-reserved], notes: connected to the module's SPI flash; do not use}
+  - {name: D0, gpio: 7, header: J3, position: 18, caps: [flash-reserved], notes: connected to the module's SPI flash; do not use}
+  - {name: CLK, gpio: 6, header: J3, position: 19, caps: [flash-reserved], notes: connected to the module's SPI flash; do not use}

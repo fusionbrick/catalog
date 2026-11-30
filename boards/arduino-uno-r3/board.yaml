@@ -1,0 +1,66 @@
+# Sources: see sources.md
+schema: 1
+id: arduino-uno-r3
+name: Arduino Uno R3
+vendor: Arduino
+aliases:
+- arduino-uno
+chip: atmega328p
+logic: 5V
+maxPinCurrentMa: 20
+usb:
+- {vendorId: '2341', productId: '0043', chip: ATmega16U2}
+- {vendorId: '2341', productId: '0001', chip: ATmega16U2}
+- {vendorId: 2a03, productId: '0043', chip: ATmega16U2}
+- {vendorId: '2341', productId: '0243', chip: ATmega16U2}
+- {vendorId: '2341', productId: 006a, chip: ATmega16U2}
+- {vendorId: 1a86, productId: '7523', chip: CH340, note: common clones; not an Arduino identity}
+flash:
+  runner: avrdude
+  baud: 115200
+monitor:
+  baud: 115200
+platformio:
+  platform: atmelavr
+  board: uno
+  env: uno
+builtin:
+  led: 13
+headers:
+- {id: power, pins: 8}
+- {id: analog, pins: 6}
+- {id: digital-low, label: D7..D0, pins: 8}
+- {id: digital-high, label: SCL..D8, pins: 10}
+pins:
+  - {name: NC, header: power, position: 1, caps: [nc]}
+  - {name: IOREF, header: power, position: 2, caps: [power-ioref]}
+  - {name: RESET, header: power, position: 3, caps: [reset]}
+  - {name: 3V3, header: power, position: 4, caps: [power-3v3]}
+  - {name: 5V, header: power, position: 5, caps: [power-5v]}
+  - {name: GND, header: power, position: 6, caps: [ground]}
+  - {name: GND, header: power, position: 7, caps: [ground]}
+  - {name: VIN, header: power, position: 8, caps: [power-vin]}
+  - {name: A0, gpio: 14, header: analog, position: 1, caps: [gpio, adc]}
+  - {name: A1, gpio: 15, header: analog, position: 2, caps: [gpio, adc]}
+  - {name: A2, gpio: 16, header: analog, position: 3, caps: [gpio, adc]}
+  - {name: A3, gpio: 17, header: analog, position: 4, caps: [gpio, adc]}
+  - {name: A4, gpio: 18, header: analog, position: 5, caps: [gpio, adc, i2c-sda]}
+  - {name: A5, gpio: 19, header: analog, position: 6, caps: [gpio, adc, i2c-scl]}
+  - {name: D7, gpio: 7, header: digital-low, position: 1, caps: [gpio]}
+  - {name: D6, gpio: 6, header: digital-low, position: 2, caps: [gpio, pwm]}
+  - {name: D5, gpio: 5, header: digital-low, position: 3, caps: [gpio, pwm]}
+  - {name: D4, gpio: 4, header: digital-low, position: 4, caps: [gpio]}
+  - {name: D3, gpio: 3, header: digital-low, position: 5, caps: [gpio, pwm]}
+  - {name: D2, gpio: 2, header: digital-low, position: 6, caps: [gpio]}
+  - {name: D1, gpio: 1, header: digital-low, position: 7, caps: [gpio, uart-tx]}
+  - {name: D0, gpio: 0, header: digital-low, position: 8, caps: [gpio, uart-rx]}
+  - {name: SCL, header: digital-high, position: 1, caps: [i2c-scl], notes: same signal as A5}
+  - {name: SDA, header: digital-high, position: 2, caps: [i2c-sda], notes: same signal as A4}
+  - {name: AREF, header: digital-high, position: 3, caps: [aref]}
+  - {name: GND, header: digital-high, position: 4, caps: [ground]}
+  - {name: D13, gpio: 13, header: digital-high, position: 5, caps: [gpio, spi-sck], notes: built-in LED}
+  - {name: D12, gpio: 12, header: digital-high, position: 6, caps: [gpio, spi-miso]}
+  - {name: D11, gpio: 11, header: digital-high, position: 7, caps: [gpio, pwm, spi-mosi]}
+  - {name: D10, gpio: 10, header: digital-high, position: 8, caps: [gpio, pwm, spi-cs]}
+  - {name: D9, gpio: 9, header: digital-high, position: 9, caps: [gpio, pwm]}
+  - {name: D8, gpio: 8, header: digital-high, position: 10, caps: [gpio]}

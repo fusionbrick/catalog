@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/fusionbrick/catalog/schema/component.schema.json",
+  "title": "FusionBrick component (components/<id>/component.yaml)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "name", "category", "pins"],
+  "properties": {
+    "schema": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,48}$", "description": "Must match the folder name." },
+    "name": { "type": "string", "maxLength": 60 },
+    "summary": { "type": "string", "maxLength": 160 },
+    "category": { "enum": ["output", "input", "actuator", "sensor", "driver", "power"] },
+    "pins": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "connects"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9_]+$", "description": "Used as the key in a package's wiring.pins." },
+          "label": { "type": "string" },
+          "connects": {
+            "description": "What this pin goes to on the board. A package maps only 'gpio' pins to fields; power/ground are shown in the diagram.",
+            "enum": ["gpio-out", "gpio-in", "pwm", "adc", "i2c-sda", "i2c-scl", "power", "ground"]
+          }
+        }
+      }
+    },
+    "electrical": { "$ref": "#/$defs/electrical" },
+    "variants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "name": { "type": "string" },
+          "notes": { "type": "string" },
+          "electrical": { "$ref": "#/$defs/electrical" }
+        }
+      }
+    },
+    "diagram": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "symbol": { "type": "string" } }
+    }
+  },
+  "$defs": {
+    "electrical": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Used for warnings only (never blocks a deploy).",
+      "properties": {
+        "supply": { "type": "array", "items": { "enum": ["3.3V", "5V", "external"] } },
+        "logic": { "type": "array", "items": { "enum": ["3.3V", "5V"] }, "description": "Signal levels it accepts." },
+        "maxCurrentMa": { "type": "number", "description": "Current drawn from a board pin." },
+        "needsResistor": { "type": "boolean" },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}

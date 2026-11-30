@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/fusionbrick/catalog/schema/board.schema.json",
+  "title": "FusionBrick board (boards/<id>/board.yaml)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "name", "vendor", "chip", "logic", "usb", "monitor", "pins"],
+  "properties": {
+    "schema": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,48}$", "description": "Must match the folder name." },
+    "name": { "type": "string", "maxLength": 60 },
+    "vendor": { "type": "string" },
+    "aliases": {
+      "type": "array",
+      "description": "Old ids that resolve to this board (no data migration needed).",
+      "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,48}$" }
+    },
+    "chip": { "type": "string", "description": "Main MCU (esp32, esp32c3, esp32s3, atmega328p, atmega2560) or bridge chip for adapters." },
+    "logic": { "enum": ["3.3V", "5V"], "description": "I/O logic level." },
+    "maxPinCurrentMa": { "type": "number", "description": "Max current per I/O pin, when the vendor states it." },
+    "usb": {
+      "type": "array",
+      "description": "USB identities this board can show up as. A board is defined by its headers, not by its USB chip.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["vendorId", "productId"],
+        "properties": {
+          "vendorId": { "type": "string", "pattern": "^[0-9a-f]{4}$" },
+          "productId": { "type": "string", "pattern": "^[0-9a-f]{4}$" },
+          "chip": { "type": "string" },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "flash": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["runner"],
+      "properties": {
+        "runner": { "enum": ["esptool", "avrdude", "picotool"] },
+        "baud": { "type": "integer" }
+      }
+    },
+    "monitor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["baud"],
+      "properties": { "baud": { "type": "integer" } }
+    },
+    "platformio": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["platform", "board", "env"],
+      "description": "Absent: the board does not build (e.g. a USB-serial adapter).",
+      "properties": {
+        "platform": { "type": "string" },
+        "board": { "type": "string" },
+        "env": { "type": "string", "pattern": "^[a-z0-9_-]+$" }
+      }
+    },
+    "builtin": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "led": { "type": "integer", "description": "GPIO / digital pin of the built-in LED." },
+        "rgbLed": { "type": "integer", "description": "GPIO of the addressable RGB LED." }
+      }
+    },
+    "headers": {
+      "type": "array",
+      "description": "Physical headers. Omitted when no source states the physical order.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "pins"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "pins": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "pins": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "caps"],
+        "properties": {
+          "name": { "type": "string", "description": "Silkscreen label." },
+          "gpio": { "type": "integer", "minimum": 0, "description": "GPIO / Arduino digital number used in code." },
+          "header": { "type": "string", "description": "headers[].id" },
+          "position": { "type": "integer", "minimum": 1, "description": "1-based position in the header." },
+          "caps": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": ["gpio", "input-only", "pwm", "adc", "dac", "touch",
+                       "i2c-sda", "i2c-scl", "spi-mosi", "spi-miso", "spi-sck", "spi-cs",
+                       "uart-tx", "uart-rx", "usb-dp", "usb-dm",
+                       "strapping", "flash-reserved",
+                       "power-3v3", "power-5v", "power-vin", "power-ioref", "ground", "reset", "aref", "nc"]
+            }
+          },
+          "notes": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,57 @@
+# Sources: see sources.md
+schema: 1
+id: esp32-c3-devkitm-1
+name: ESP32-C3-DevKitM-1
+vendor: Espressif
+aliases:
+- esp32-c3-ch9102
+chip: esp32c3
+logic: 3.3V
+usb:
+- {vendorId: 1a86, productId: 55d4, chip: CH9102, note: from the previous FusionBrick profile; Espressif does not name the
+    bridge chip — confirm on a bench}
+flash:
+  runner: esptool
+  baud: 460800
+monitor:
+  baud: 115200
+platformio:
+  platform: espressif32
+  board: esp32-c3-devkitm-1
+  env: esp32c3
+builtin:
+  rgbLed: 8
+headers:
+- {id: J1, pins: 15}
+- {id: J3, pins: 15}
+pins:
+  - {name: GND, header: J1, position: 1, caps: [ground]}
+  - {name: 3V3, header: J1, position: 2, caps: [power-3v3]}
+  - {name: 3V3, header: J1, position: 3, caps: [power-3v3]}
+  - {name: IO2, gpio: 2, header: J1, position: 4, caps: [gpio, pwm, adc, strapping]}
+  - {name: IO3, gpio: 3, header: J1, position: 5, caps: [gpio, pwm, adc]}
+  - {name: GND, header: J1, position: 6, caps: [ground]}
+  - {name: RST, header: J1, position: 7, caps: [reset]}
+  - {name: GND, header: J1, position: 8, caps: [ground]}
+  - {name: IO0, gpio: 0, header: J1, position: 9, caps: [gpio, pwm, adc]}
+  - {name: IO1, gpio: 1, header: J1, position: 10, caps: [gpio, pwm, adc]}
+  - {name: IO10, gpio: 10, header: J1, position: 11, caps: [gpio, pwm]}
+  - {name: GND, header: J1, position: 12, caps: [ground]}
+  - {name: 5V, header: J1, position: 13, caps: [power-5v]}
+  - {name: 5V, header: J1, position: 14, caps: [power-5v]}
+  - {name: GND, header: J1, position: 15, caps: [ground]}
+  - {name: GND, header: J3, position: 1, caps: [ground]}
+  - {name: TX, gpio: 21, header: J3, position: 2, caps: [gpio, pwm, uart-tx]}
+  - {name: RX, gpio: 20, header: J3, position: 3, caps: [gpio, pwm, uart-rx]}
+  - {name: GND, header: J3, position: 4, caps: [ground]}
+  - {name: IO9, gpio: 9, header: J3, position: 5, caps: [gpio, pwm, strapping]}
+  - {name: IO8, gpio: 8, header: J3, position: 6, caps: [gpio, pwm, strapping], notes: addressable RGB LED}
+  - {name: GND, header: J3, position: 7, caps: [ground]}
+  - {name: IO7, gpio: 7, header: J3, position: 8, caps: [gpio, pwm]}
+  - {name: IO6, gpio: 6, header: J3, position: 9, caps: [gpio, pwm]}
+  - {name: IO5, gpio: 5, header: J3, position: 10, caps: [gpio, pwm, adc], notes: 'ADC2: not available while Wi-Fi is on'}
+  - {name: IO4, gpio: 4, header: J3, position: 11, caps: [gpio, pwm, adc]}
+  - {name: GND, header: J3, position: 12, caps: [ground]}
+  - {name: IO18, gpio: 18, header: J3, position: 13, caps: [gpio, pwm, usb-dm], notes: USB-JTAG D- by default}
+  - {name: IO19, gpio: 19, header: J3, position: 14, caps: [gpio, pwm, usb-dp], notes: USB-JTAG D+ by default}
+  - {name: GND, header: J3, position: 15, caps: [ground]}

@@ -22,7 +22,8 @@ jobs:
       - run: python3 tools/fb.py build-all
 
   release:
-    # Tag <id>@<version> for every package whose version is not tagged yet.
+    # Tag <id>@<version> for every package and hardware@<version> for
+    # boards/ + components/ when that version is not tagged yet.
     if: github.event_name == 'push'
     needs: build
     runs-on: ubuntu-latest
@@ -33,6 +34,13 @@ jobs:
         with:
           fetch-depth: 0
       - run: pip install pyyaml
+      - name: hardware version bumped when boards/components change
+        run: |
+          last=$(git tag -l 'hardware@*' --sort=-v:refname | head -1)
+          if [ -n "$last" ] && ! git diff --quiet "$last" HEAD -- boards components \
+             && git diff --quiet "$last" HEAD -- hardware.yaml; then
+            echo "boards/ or components/ changed since $last: bump hardware.yaml version"; exit 1
+          fi
       - run: |
           for f in packages/*/fusionbrick.yaml; do
             tag=$(python3 -c "import yaml,sys; m=yaml.safe_load(open('$f')); print(f\"{m['id']}@{m['version']}\")")
@@ -40,4 +48,8 @@ jobs:
               git tag "$tag" && echo "tagged $tag"
             fi
           done
+          hw="hardware@$(python3 -c "import yaml; print(yaml.safe_load(open('hardware.yaml'))['version'])")"
+          if ! git rev-parse -q --verify "refs/tags/$hw" >/dev/null; then
+            git tag "$hw" && echo "tagged $hw"
+          fi
           git push --tags

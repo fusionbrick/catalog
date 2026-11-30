@@ -1,0 +1,3 @@
+# Version of boards/ + components/ together. CI tags hardware@<version> on main.
+# Bump it whenever a board or component changes.
+version: 1.0.0

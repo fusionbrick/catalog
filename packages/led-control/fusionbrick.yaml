@@ -2,19 +2,19 @@ schema: 1
 id: led-control
 name: LED control
 summary: Turn an LED on and off from the Live panel.
-version: 1.0.0
+version: 1.1.0
 category: basics
 tags: [led, controls, live]
 license: MIT
 authors: [FusionBrick]
-boards: [esp32-devkitc-cp2102, esp32-devkit-ch340, arduino-uno, arduino-mega]
+boards: [esp32-devkitc, esp32-doit, arduino-uno-r3, arduino-mega-2560-r3]
 telemetry: fbserial
 fields:
   - key: LED_PIN
     label: LED pin
     type: gpio
     default: 2
-    defaults: { arduino-uno: 13, arduino-mega: 13 }
+    defaults: { arduino-uno-r3: 13, arduino-mega-2560-r3: 13 }
 wiring:
   - id: led
     component: led

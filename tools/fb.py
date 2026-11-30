@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """FusionBrick catalog tool.
 
-    python3 tools/fb.py validate                     # every package
+    python3 tools/fb.py validate                     # boards, components, packages
     python3 tools/fb.py generate <pkg> --board <profile> [--set KEY=VALUE ...]
     python3 tools/fb.py build <pkg> --board <profile> [--set KEY=VALUE ...]
     python3 tools/fb.py build-all                    # every package x board, defaults
@@ -23,33 +23,93 @@ import yaml
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PKGS = ROOT / "packages"
 
-# Board profile → PlatformIO (mirror of the API's entities.PioFor).
-BOARDS = {
-    "esp32-devkitc-cp2102": ("espressif32", "esp32dev", "esp32dev"),
-    "esp32-devkit-ch340": ("espressif32", "esp32dev", "esp32dev"),
-    "esp32-c3-ch9102": ("espressif32", "esp32-c3-devkitm-1", "esp32c3"),
-    "esp32-s3-usb-jtag": ("espressif32", "esp32-s3-devkitc-1", "esp32s3"),
-    "arduino-uno": ("atmelavr", "uno", "uno"),
-    "arduino-mega": ("atmelavr", "megaatmega2560", "mega"),
-}
+BOARDS_DIR = ROOT / "boards"
+COMPONENTS_DIR = ROOT / "components"
+
+
+def _yaml_dir(d: pathlib.Path, name: str) -> dict:
+    return {p.parent.name: yaml.safe_load(p.read_text()) for p in sorted(d.glob(f"*/{name}"))}
+
+
+def boards() -> dict:
+    return _yaml_dir(BOARDS_DIR, "board.yaml")
+
+
+def components() -> dict:
+    return _yaml_dir(COMPONENTS_DIR, "component.yaml")
+
+
+def pio(board: str) -> tuple[str, str, str]:
+    b = boards()[board].get("platformio")
+    if not b:
+        raise SystemExit(f"{board} does not build (no platformio section)")
+    return b["platform"], b["board"], b["env"]
 
 
 def load(pkg: str) -> dict:
     return yaml.safe_load((PKGS / pkg / "fusionbrick.yaml").read_text())
 
 
-def validate(pkg: str) -> list[str]:
+def schema_errors(kind: str, doc: dict, where: str) -> list[str]:
     import jsonschema
 
-    schema = json.loads((ROOT / "schema" / "package.schema.json").read_text())
+    schema = json.loads((ROOT / "schema" / f"{kind}.schema.json").read_text())
+    return [f"{where}: {e.message} at {'/'.join(map(str, e.path))}"
+            for e in jsonschema.Draft202012Validator(schema).iter_errors(doc)]
+
+
+def validate_hardware() -> tuple[list[str], list[str]]:
+    errs, warns = [], []
+    seen_ids = {}
+    for bid, b in boards().items():
+        errs += schema_errors("board", b, f"boards/{bid}")
+        if b.get("id") != bid:
+            errs.append(f"boards/{bid}: id must match the folder name")
+        for alias in [bid] + b.get("aliases", []):
+            if alias in seen_ids:
+                errs.append(f"boards/{bid}: id/alias {alias} also used by {seen_ids[alias]}")
+            seen_ids[alias] = bid
+        headers = {h["id"]: h["pins"] for h in b.get("headers", [])}
+        taken = set()
+        for p in b.get("pins", []):
+            if "header" in p:
+                if p["header"] not in headers or not 1 <= p["position"] <= headers[p["header"]]:
+                    errs.append(f"boards/{bid}: pin {p['name']} at {p['header']}:{p.get('position')} is outside the header")
+                if (p["header"], p["position"]) in taken:
+                    errs.append(f"boards/{bid}: two pins at {p['header']}:{p['position']}")
+                taken.add((p["header"], p["position"]))
+        src = BOARDS_DIR / bid / "sources.md"
+        if not src.is_file() or "http" not in src.read_text():
+            errs.append(f"boards/{bid}: sources.md with official links is required")
+    for cid, c in components().items():
+        errs += schema_errors("component", c, f"components/{cid}")
+        if c.get("id") != cid:
+            errs.append(f"components/{cid}: id must match the folder name")
+    return errs, warns
+
+
+def board_pin(board: dict, gpio) -> dict | None:
+    for p in board.get("pins", []):
+        if p.get("gpio") == gpio:
+            return p
+    return None
+
+
+def validate(pkg: str) -> tuple[list[str], list[str]]:
     m = load(pkg)
-    errs = [f"{pkg}: {e.message} at {'/'.join(map(str, e.path))}"
-            for e in jsonschema.Draft202012Validator(schema).iter_errors(m)]
+    errs = schema_errors("package", m, pkg)
+    warns: list[str] = []
     if errs:
-        return errs
+        return errs, warns
     if m["id"] != pkg:
         errs.append(f"{pkg}: id {m['id']} must match the folder name")
+    all_boards, all_comps = boards(), components()
     fields = {f["key"]: f for f in m.get("fields", [])}
+    for bid in m["boards"]:
+        if bid not in all_boards:
+            errs.append(f"{pkg}: board {bid} does not exist in boards/ (use the board id, not an alias)")
+        elif not all_boards[bid].get("platformio"):
+            errs.append(f"{pkg}: board {bid} does not build")
     for f in fields.values():
         has_default = "default" in f or f.get("defaults")
         if f.get("required") and has_default:
@@ -61,17 +121,62 @@ def validate(pkg: str) -> list[str]:
         for b in f.get("defaults", {}):
             if b not in m["boards"]:
                 errs.append(f"{pkg}: {f['key']} default for unsupported board {b}")
+    # what each gpio field drives, from the wiring
+    drives: dict[str, set] = {}
     for w in m.get("wiring", []):
+        comp = all_comps.get(w["component"])
+        if not comp:
+            errs.append(f"{pkg}: wiring {w['id']} uses unknown component {w['component']}")
+            continue
+        cpins = {p["id"]: p for p in comp["pins"]}
+        if w.get("variant") and w["variant"] not in {v["id"] for v in comp.get("variants", [])}:
+            errs.append(f"{pkg}: wiring {w['id']} uses unknown variant {w['variant']} of {w['component']}")
         for pin, key in w["pins"].items():
+            if pin not in cpins:
+                errs.append(f"{pkg}: wiring {w['id']}.{pin} is not a pin of {w['component']}")
+                continue
+            if cpins[pin]["connects"] in ("power", "ground"):
+                errs.append(f"{pkg}: wiring {w['id']}.{pin} is {cpins[pin]['connects']}, not a GPIO")
             if fields.get(key, {}).get("type") != "gpio":
                 errs.append(f"{pkg}: wiring {w['id']}.{pin} points to {key}, which is not a gpio field")
+            drives.setdefault(key, set()).add(cpins[pin]["connects"])
+        logic = comp.get("electrical", {}).get("logic")
+        for bid in m["boards"]:
+            b = all_boards.get(bid)
+            if b and logic and b["logic"] not in logic:
+                warns.append(f"{pkg}: {w['component']} expects {'/'.join(logic)} logic; {bid} is {b['logic']}")
+    # every gpio default must be a usable pin on every board
+    for f in fields.values():
+        if f["type"] != "gpio":
+            continue
+        for bid in m["boards"]:
+            b = all_boards.get(bid)
+            if not b:
+                continue
+            val = f.get("defaults", {}).get(bid, f.get("default"))
+            if val is None:
+                continue
+            p = board_pin(b, int(val))
+            need = drives.get(f["key"], set())
+            if p is None:
+                errs.append(f"{pkg}: {f['key']}={val} is not a pin of {bid}")
+            elif "flash-reserved" in p["caps"]:
+                errs.append(f"{pkg}: {f['key']}={val} is reserved for flash on {bid}")
+            elif "input-only" in p["caps"] and need & {"gpio-out", "pwm"}:
+                errs.append(f"{pkg}: {f['key']}={val} is input-only on {bid} but drives an output")
+            elif "pwm" in need and "pwm" not in p["caps"]:
+                errs.append(f"{pkg}: {f['key']}={val} has no PWM on {bid}")
+            elif "adc" in need and "adc" not in p["caps"]:
+                errs.append(f"{pkg}: {f['key']}={val} has no ADC on {bid}")
+            elif "strapping" in p["caps"]:
+                warns.append(f"{pkg}: {f['key']}={val} is a strapping pin on {bid}")
     if m.get("controls") and m.get("telemetry") != "fbserial":
         errs.append(f"{pkg}: controls need telemetry: fbserial")
     if not (PKGS / pkg / "src").is_dir():
         errs.append(f"{pkg}: missing src/")
     if not (PKGS / pkg / "README.md").is_file():
         errs.append(f"{pkg}: missing README.md")
-    return errs
+    return errs, warns
 
 
 def values(m: dict, board: str, overrides: dict[str, str]) -> dict:
@@ -111,7 +216,7 @@ def header(m: dict, vals: dict) -> str:
 
 
 def ini(m: dict, board: str) -> str:
-    platform, pio_board, env = BOARDS[board]
+    platform, pio_board, env = pio(board)
     out = ["; Generated by FusionBrick from the board profile. Do not edit.",
            f"[env:{env}]", f"platform = {platform}", f"board = {pio_board}",
            "framework = arduino", "monitor_speed = 115200"]
@@ -132,7 +237,7 @@ def generate(pkg: str, board: str, overrides: dict[str, str]) -> str:
     (d / "include").mkdir(exist_ok=True)
     (d / "include" / "fusionbrick_config.h").write_text(header(m, values(m, board, overrides)))
     (d / "platformio.ini").write_text(ini(m, board))
-    return BOARDS[board][2]
+    return pio(board)[2]
 
 
 def build(pkg: str, board: str, overrides: dict[str, str]) -> int:
@@ -152,8 +257,14 @@ def main() -> int:
     pkgs = sorted(p.name for p in PKGS.iterdir() if (p / "fusionbrick.yaml").exists())
 
     if a.cmd == "validate":
-        errs = [e for p in pkgs for e in validate(p)]
-        print("\n".join(errs) or f"✓ {len(pkgs)} packages valid")
+        errs, warns = validate_hardware()
+        for p in pkgs:
+            e, w = validate(p)
+            errs, warns = errs + e, warns + w
+        for w in warns:
+            print(f"! {w}")
+        print("\n".join(f"✗ {e}" for e in errs) or
+              f"✓ {len(boards())} boards, {len(components())} components, {len(pkgs)} packages valid")
         return 1 if errs else 0
     if a.cmd == "build-all":
         failed = [f"{p}/{b}" for p in pkgs for b in load(p)["boards"] if build(p, b, {}) != 0]

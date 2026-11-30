@@ -1,0 +1,70 @@
+# Sources: see sources.md
+schema: 1
+id: esp32-s3-devkitc-1
+name: ESP32-S3-DevKitC-1 v1.1
+vendor: Espressif
+aliases:
+- esp32-s3-usb-jtag
+chip: esp32s3
+logic: 3.3V
+usb:
+- {vendorId: 303a, productId: '1001', chip: ESP32-S3 USB Serial/JTAG, note: native USB port (GPIO19/20)}
+flash:
+  runner: esptool
+  baud: 460800
+monitor:
+  baud: 115200
+platformio:
+  platform: espressif32
+  board: esp32-s3-devkitc-1
+  env: esp32s3
+builtin:
+  rgbLed: 38
+headers:
+- {id: J1, pins: 22}
+- {id: J3, pins: 22}
+pins:
+  - {name: 3V3, header: J1, position: 1, caps: [power-3v3]}
+  - {name: 3V3, header: J1, position: 2, caps: [power-3v3]}
+  - {name: RST, header: J1, position: 3, caps: [reset]}
+  - {name: '4', gpio: 4, header: J1, position: 4, caps: [gpio, pwm, adc, touch]}
+  - {name: '5', gpio: 5, header: J1, position: 5, caps: [gpio, pwm, adc, touch]}
+  - {name: '6', gpio: 6, header: J1, position: 6, caps: [gpio, pwm, adc, touch]}
+  - {name: '7', gpio: 7, header: J1, position: 7, caps: [gpio, pwm, adc, touch]}
+  - {name: '15', gpio: 15, header: J1, position: 8, caps: [gpio, pwm, adc], notes: 'ADC2: not available while Wi-Fi is on'}
+  - {name: '16', gpio: 16, header: J1, position: 9, caps: [gpio, pwm, adc], notes: 'ADC2: not available while Wi-Fi is on'}
+  - {name: '17', gpio: 17, header: J1, position: 10, caps: [gpio, pwm, adc], notes: 'ADC2: not available while Wi-Fi is on'}
+  - {name: '18', gpio: 18, header: J1, position: 11, caps: [gpio, pwm, adc], notes: 'ADC2: not available while Wi-Fi is on'}
+  - {name: '8', gpio: 8, header: J1, position: 12, caps: [gpio, pwm, adc, touch]}
+  - {name: '3', gpio: 3, header: J1, position: 13, caps: [gpio, pwm, adc, touch, strapping]}
+  - {name: '46', gpio: 46, header: J1, position: 14, caps: [gpio, pwm, strapping]}
+  - {name: '9', gpio: 9, header: J1, position: 15, caps: [gpio, pwm, adc, touch]}
+  - {name: '10', gpio: 10, header: J1, position: 16, caps: [gpio, pwm, adc, touch]}
+  - {name: '11', gpio: 11, header: J1, position: 17, caps: [gpio, pwm, adc, touch], notes: 'ADC2: not available while Wi-Fi is on'}
+  - {name: '12', gpio: 12, header: J1, position: 18, caps: [gpio, pwm, adc, touch], notes: 'ADC2: not available while Wi-Fi is on'}
+  - {name: '13', gpio: 13, header: J1, position: 19, caps: [gpio, pwm, adc, touch], notes: 'ADC2: not available while Wi-Fi is on'}
+  - {name: '14', gpio: 14, header: J1, position: 20, caps: [gpio, pwm, adc, touch], notes: 'ADC2: not available while Wi-Fi is on'}
+  - {name: 5V, header: J1, position: 21, caps: [power-5v]}
+  - {name: G, header: J1, position: 22, caps: [ground]}
+  - {name: G, header: J3, position: 1, caps: [ground]}
+  - {name: TX, gpio: 43, header: J3, position: 2, caps: [gpio, pwm, uart-tx]}
+  - {name: RX, gpio: 44, header: J3, position: 3, caps: [gpio, pwm, uart-rx]}
+  - {name: '1', gpio: 1, header: J3, position: 4, caps: [gpio, pwm, adc, touch]}
+  - {name: '2', gpio: 2, header: J3, position: 5, caps: [gpio, pwm, adc, touch]}
+  - {name: '42', gpio: 42, header: J3, position: 6, caps: [gpio, pwm]}
+  - {name: '41', gpio: 41, header: J3, position: 7, caps: [gpio, pwm]}
+  - {name: '40', gpio: 40, header: J3, position: 8, caps: [gpio, pwm]}
+  - {name: '39', gpio: 39, header: J3, position: 9, caps: [gpio, pwm]}
+  - {name: '38', gpio: 38, header: J3, position: 10, caps: [gpio, pwm], notes: addressable RGB LED (v1.1; v1.0 used GPIO48)}
+  - {name: '37', gpio: 37, header: J3, position: 11, caps: [gpio, pwm], notes: 'used by octal flash/PSRAM on N8R8/N16R8/WROOM-2 modules; free on quad (N8, N8R2)'}
+  - {name: '36', gpio: 36, header: J3, position: 12, caps: [gpio, pwm], notes: 'used by octal flash/PSRAM on N8R8/N16R8/WROOM-2 modules; free on quad (N8, N8R2)'}
+  - {name: '35', gpio: 35, header: J3, position: 13, caps: [gpio, pwm], notes: 'used by octal flash/PSRAM on N8R8/N16R8/WROOM-2 modules; free on quad (N8, N8R2)'}
+  - {name: '0', gpio: 0, header: J3, position: 14, caps: [gpio, pwm, strapping]}
+  - {name: '45', gpio: 45, header: J3, position: 15, caps: [gpio, pwm, strapping]}
+  - {name: '48', gpio: 48, header: J3, position: 16, caps: [gpio, pwm]}
+  - {name: '47', gpio: 47, header: J3, position: 17, caps: [gpio, pwm]}
+  - {name: '21', gpio: 21, header: J3, position: 18, caps: [gpio, pwm]}
+  - {name: '20', gpio: 20, header: J3, position: 19, caps: [gpio, pwm, adc, usb-dp], notes: native USB (USB-JTAG by default)}
+  - {name: '19', gpio: 19, header: J3, position: 20, caps: [gpio, pwm, adc, usb-dm], notes: native USB (USB-JTAG by default)}
+  - {name: G, header: J3, position: 21, caps: [ground]}
+  - {name: G, header: J3, position: 22, caps: [ground]}

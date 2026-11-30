@@ -1,0 +1,107 @@
+# Sources: see sources.md
+schema: 1
+id: arduino-mega-2560-r3
+name: Arduino Mega 2560 R3
+vendor: Arduino
+aliases:
+- arduino-mega
+chip: atmega2560
+logic: 5V
+maxPinCurrentMa: 20
+usb:
+- {vendorId: '2341', productId: '0010', chip: ATmega16U2}
+- {vendorId: '2341', productId: '0042', chip: ATmega16U2}
+- {vendorId: 2a03, productId: '0010', chip: ATmega16U2}
+- {vendorId: 2a03, productId: '0042', chip: ATmega16U2}
+- {vendorId: '2341', productId: '0210', chip: ATmega16U2}
+- {vendorId: '2341', productId: '0242', chip: ATmega16U2}
+- {vendorId: 1a86, productId: '7523', chip: CH340, note: common clones; not an Arduino identity}
+flash:
+  runner: avrdude
+  baud: 115200
+monitor:
+  baud: 115200
+platformio:
+  platform: atmelavr
+  board: megaatmega2560
+  env: mega
+builtin:
+  led: 13
+pins:
+  - {name: D0, gpio: 0, caps: [gpio, uart-rx], notes: Serial RX (USB)}
+  - {name: D1, gpio: 1, caps: [gpio, uart-tx], notes: Serial TX (USB)}
+  - {name: D2, gpio: 2, caps: [gpio, pwm]}
+  - {name: D3, gpio: 3, caps: [gpio, pwm]}
+  - {name: D4, gpio: 4, caps: [gpio, pwm]}
+  - {name: D5, gpio: 5, caps: [gpio, pwm]}
+  - {name: D6, gpio: 6, caps: [gpio, pwm]}
+  - {name: D7, gpio: 7, caps: [gpio, pwm]}
+  - {name: D8, gpio: 8, caps: [gpio, pwm]}
+  - {name: D9, gpio: 9, caps: [gpio, pwm]}
+  - {name: D10, gpio: 10, caps: [gpio, pwm]}
+  - {name: D11, gpio: 11, caps: [gpio, pwm]}
+  - {name: D12, gpio: 12, caps: [gpio, pwm]}
+  - {name: D13, gpio: 13, caps: [gpio, pwm], notes: built-in LED}
+  - {name: D14, gpio: 14, caps: [gpio, uart-tx], notes: Serial3 TX}
+  - {name: D15, gpio: 15, caps: [gpio, uart-rx], notes: Serial3 RX}
+  - {name: D16, gpio: 16, caps: [gpio, uart-tx], notes: Serial2 TX}
+  - {name: D17, gpio: 17, caps: [gpio, uart-rx], notes: Serial2 RX}
+  - {name: D18, gpio: 18, caps: [gpio, uart-tx], notes: Serial1 TX}
+  - {name: D19, gpio: 19, caps: [gpio, uart-rx], notes: Serial1 RX}
+  - {name: D20, gpio: 20, caps: [gpio, i2c-sda]}
+  - {name: D21, gpio: 21, caps: [gpio, i2c-scl]}
+  - {name: D22, gpio: 22, caps: [gpio]}
+  - {name: D23, gpio: 23, caps: [gpio]}
+  - {name: D24, gpio: 24, caps: [gpio]}
+  - {name: D25, gpio: 25, caps: [gpio]}
+  - {name: D26, gpio: 26, caps: [gpio]}
+  - {name: D27, gpio: 27, caps: [gpio]}
+  - {name: D28, gpio: 28, caps: [gpio]}
+  - {name: D29, gpio: 29, caps: [gpio]}
+  - {name: D30, gpio: 30, caps: [gpio]}
+  - {name: D31, gpio: 31, caps: [gpio]}
+  - {name: D32, gpio: 32, caps: [gpio]}
+  - {name: D33, gpio: 33, caps: [gpio]}
+  - {name: D34, gpio: 34, caps: [gpio]}
+  - {name: D35, gpio: 35, caps: [gpio]}
+  - {name: D36, gpio: 36, caps: [gpio]}
+  - {name: D37, gpio: 37, caps: [gpio]}
+  - {name: D38, gpio: 38, caps: [gpio]}
+  - {name: D39, gpio: 39, caps: [gpio]}
+  - {name: D40, gpio: 40, caps: [gpio]}
+  - {name: D41, gpio: 41, caps: [gpio]}
+  - {name: D42, gpio: 42, caps: [gpio]}
+  - {name: D43, gpio: 43, caps: [gpio]}
+  - {name: D44, gpio: 44, caps: [gpio, pwm]}
+  - {name: D45, gpio: 45, caps: [gpio, pwm]}
+  - {name: D46, gpio: 46, caps: [gpio, pwm]}
+  - {name: D47, gpio: 47, caps: [gpio]}
+  - {name: D48, gpio: 48, caps: [gpio]}
+  - {name: D49, gpio: 49, caps: [gpio]}
+  - {name: D50, gpio: 50, caps: [gpio, spi-miso]}
+  - {name: D51, gpio: 51, caps: [gpio, spi-mosi]}
+  - {name: D52, gpio: 52, caps: [gpio, spi-sck]}
+  - {name: D53, gpio: 53, caps: [gpio, spi-cs]}
+  - {name: A0, gpio: 54, caps: [gpio, adc]}
+  - {name: A1, gpio: 55, caps: [gpio, adc]}
+  - {name: A2, gpio: 56, caps: [gpio, adc]}
+  - {name: A3, gpio: 57, caps: [gpio, adc]}
+  - {name: A4, gpio: 58, caps: [gpio, adc]}
+  - {name: A5, gpio: 59, caps: [gpio, adc]}
+  - {name: A6, gpio: 60, caps: [gpio, adc]}
+  - {name: A7, gpio: 61, caps: [gpio, adc]}
+  - {name: A8, gpio: 62, caps: [gpio, adc]}
+  - {name: A9, gpio: 63, caps: [gpio, adc]}
+  - {name: A10, gpio: 64, caps: [gpio, adc]}
+  - {name: A11, gpio: 65, caps: [gpio, adc]}
+  - {name: A12, gpio: 66, caps: [gpio, adc]}
+  - {name: A13, gpio: 67, caps: [gpio, adc]}
+  - {name: A14, gpio: 68, caps: [gpio, adc]}
+  - {name: A15, gpio: 69, caps: [gpio, adc]}
+  - {name: IOREF, caps: [power-ioref]}
+  - {name: RESET, caps: [reset]}
+  - {name: 3V3, caps: [power-3v3]}
+  - {name: 5V, caps: [power-5v]}
+  - {name: GND, caps: [ground]}
+  - {name: VIN, caps: [power-vin]}
+  - {name: AREF, caps: [aref]}

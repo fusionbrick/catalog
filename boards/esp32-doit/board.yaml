@@ -1,0 +1,54 @@
+# Sources: see sources.md
+schema: 1
+id: esp32-doit
+name: DOIT ESP32 DevKit V1 (30 pins)
+vendor: DOIT (generic)
+aliases:
+- esp32-devkit-ch340
+chip: esp32
+logic: 3.3V
+usb:
+- {vendorId: 1a86, productId: '7523', chip: CH340, note: seen on FusionBrick benches; not stated by a vendor source}
+- {vendorId: 10c4, productId: ea60, chip: CP2102, note: also sold with CP2102; not stated by a vendor source}
+flash:
+  runner: esptool
+  baud: 460800
+monitor:
+  baud: 115200
+platformio:
+  platform: espressif32
+  board: esp32doit-devkit-v1
+  env: esp32doit
+builtin:
+  led: 2
+pins:
+  - {name: D0, gpio: 0, caps: [gpio, pwm, adc, touch, strapping], notes: 'ADC2: not available while Wi-Fi is on'}
+  - {name: TX0, gpio: 1, caps: [gpio, pwm, uart-tx]}
+  - {name: D2, gpio: 2, caps: [gpio, pwm, adc, touch, strapping], notes: 'ADC2: not available while Wi-Fi is on'}
+  - {name: RX0, gpio: 3, caps: [gpio, pwm, uart-rx]}
+  - {name: D4, gpio: 4, caps: [gpio, pwm, adc, touch], notes: 'ADC2: not available while Wi-Fi is on'}
+  - {name: D5, gpio: 5, caps: [gpio, pwm, spi-cs, strapping]}
+  - {name: D12, gpio: 12, caps: [gpio, pwm, adc, touch, strapping], notes: 'ADC2: not available while Wi-Fi is on'}
+  - {name: D13, gpio: 13, caps: [gpio, pwm, adc, touch], notes: 'ADC2: not available while Wi-Fi is on'}
+  - {name: D14, gpio: 14, caps: [gpio, pwm, adc, touch], notes: 'ADC2: not available while Wi-Fi is on'}
+  - {name: D15, gpio: 15, caps: [gpio, pwm, adc, touch, strapping], notes: 'ADC2: not available while Wi-Fi is on'}
+  - {name: D16, gpio: 16, caps: [gpio, pwm], notes: free on WROOM/SOLO-1 modules; used by PSRAM on WROVER}
+  - {name: D17, gpio: 17, caps: [gpio, pwm], notes: free on WROOM/SOLO-1 modules; used by PSRAM on WROVER}
+  - {name: D18, gpio: 18, caps: [gpio, pwm, spi-sck]}
+  - {name: D19, gpio: 19, caps: [gpio, pwm, spi-miso]}
+  - {name: D21, gpio: 21, caps: [gpio, pwm, i2c-sda]}
+  - {name: D22, gpio: 22, caps: [gpio, pwm, i2c-scl]}
+  - {name: D23, gpio: 23, caps: [gpio, pwm, spi-mosi]}
+  - {name: D25, gpio: 25, caps: [gpio, pwm, adc, dac], notes: 'ADC2: not available while Wi-Fi is on'}
+  - {name: D26, gpio: 26, caps: [gpio, pwm, adc, dac], notes: 'ADC2: not available while Wi-Fi is on'}
+  - {name: D27, gpio: 27, caps: [gpio, pwm, adc, touch], notes: 'ADC2: not available while Wi-Fi is on'}
+  - {name: D32, gpio: 32, caps: [gpio, pwm, adc, touch]}
+  - {name: D33, gpio: 33, caps: [gpio, pwm, adc, touch]}
+  - {name: D34, gpio: 34, caps: [input-only, adc]}
+  - {name: D35, gpio: 35, caps: [input-only, adc]}
+  - {name: VP, gpio: 36, caps: [input-only, adc]}
+  - {name: VN, gpio: 39, caps: [input-only, adc]}
+  - {name: 3V3, caps: [power-3v3]}
+  - {name: VIN, caps: [power-vin]}
+  - {name: GND, caps: [ground]}
+  - {name: EN, caps: [reset]}

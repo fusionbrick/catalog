@@ -1,0 +1,12 @@
+schema: 1
+id: buzzer
+name: Buzzer
+summary: Active buzzer (on/off) or passive buzzer (tone via PWM).
+category: output
+pins:
+  - { id: signal, label: +, connects: gpio-out }
+  - { id: gnd, label: −, connects: ground }
+variants:
+  - { id: active, name: Active buzzer }
+  - { id: passive, name: Passive buzzer, notes: Drive with PWM (tone()). }
+diagram: { symbol: buzzer }

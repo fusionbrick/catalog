@@ -1,0 +1,14 @@
+schema: 1
+id: relay
+name: Relay module
+summary: Relay board with transistor driver; switches loads isolated from the board.
+category: actuator
+pins:
+  - { id: signal, label: IN, connects: gpio-out }
+  - { id: vcc, label: VCC, connects: power }
+  - { id: gnd, label: GND, connects: ground }
+electrical: { supply: [5V], logic: [3.3V, 5V], notes: Some 5 V modules do not switch reliably from 3.3 V logic. }
+variants:
+  - { id: 5v-1ch, name: 5 V single channel }
+  - { id: 3v3-1ch, name: 3.3 V single channel, electrical: { supply: [3.3V], logic: [3.3V] } }
+diagram: { symbol: relay }

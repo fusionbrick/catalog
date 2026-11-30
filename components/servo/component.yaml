@@ -1,0 +1,14 @@
+schema: 1
+id: servo
+name: Hobby servo
+summary: PWM-controlled servo (50 Hz). Power it from its own 5 V supply for real loads.
+category: actuator
+pins:
+  - { id: signal, label: Signal, connects: pwm }
+  - { id: vcc, label: V+, connects: power }
+  - { id: gnd, label: GND, connects: ground }
+electrical: { supply: [5V, external], logic: [3.3V, 5V] }
+variants:
+  - { id: sg90, name: SG90 micro servo, electrical: { supply: [5V], notes: Stall current can exceed what USB provides. } }
+  - { id: mg996r, name: MG996R, electrical: { supply: [external], notes: Needs an external supply. } }
+diagram: { symbol: servo }

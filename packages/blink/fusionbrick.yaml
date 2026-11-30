@@ -2,19 +2,19 @@ schema: 1
 id: blink
 name: Blink
 summary: Blinks an LED at a configurable interval.
-version: 1.0.0
+version: 1.1.0
 category: basics
 tags: [led, gpio, starter]
 license: MIT
 authors: [FusionBrick]
-boards: [esp32-devkitc-cp2102, esp32-devkit-ch340, arduino-uno, arduino-mega]
+boards: [esp32-devkitc, esp32-doit, arduino-uno-r3, arduino-mega-2560-r3]
 telemetry: none
 fields:
   - key: LED_PIN
     label: LED pin
     type: gpio
     default: 2
-    defaults: { arduino-uno: 13, arduino-mega: 13 }
+    defaults: { arduino-uno-r3: 13, arduino-mega-2560-r3: 13 }
     help: Built-in LED is GPIO 2 on ESP32 DevKits and pin 13 on Arduino.
   - key: BLINK_MS
     label: Interval
