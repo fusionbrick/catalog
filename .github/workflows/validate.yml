@@ -1,0 +1,43 @@
+name: validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles('tools/fb.py') }}
+      - run: pip install pyyaml jsonschema platformio==6.1.18
+      - run: python3 tools/fb.py validate
+      - run: python3 tools/fb.py build-all
+
+  release:
+    # Tag <id>@<version> for every package whose version is not tagged yet.
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: pip install pyyaml
+      - run: |
+          for f in packages/*/fusionbrick.yaml; do
+            tag=$(python3 -c "import yaml,sys; m=yaml.safe_load(open('$f')); print(f\"{m['id']}@{m['version']}\")")
+            if ! git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+              git tag "$tag" && echo "tagged $tag"
+            fi
+          done
+          git push --tags

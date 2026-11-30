@@ -1,0 +1,68 @@
+schema: 1
+id: rover
+name: Two-motor rover
+summary: Drive a two-wheel rover from the Live panel with an H-bridge.
+version: 1.0.0
+category: robotics
+tags: [motors, h-bridge, controls, live]
+license: MIT
+authors: [FusionBrick]
+boards: [esp32-devkitc-cp2102, esp32-devkit-ch340]
+telemetry: fbserial
+fields:
+  - key: LED_PIN
+    label: Status LED pin
+    type: gpio
+    default: 2
+  - key: LEFT_PWM_PIN
+    label: Left motor PWM
+    type: gpio
+    default: 25
+  - key: LEFT_DIR_PIN
+    label: Left motor direction
+    type: gpio
+    default: 27
+  - key: RIGHT_PWM_PIN
+    label: Right motor PWM
+    type: gpio
+    default: 26
+  - key: RIGHT_DIR_PIN
+    label: Right motor direction
+    type: gpio
+    default: 14
+  - key: PWM_HZ
+    label: PWM frequency
+    type: int
+    unit: Hz
+    default: 20000
+    min: 1000
+    max: 40000
+wiring:
+  - id: led
+    component: led
+    pins: { anode: LED_PIN }
+  - id: bridge
+    component: motor-driver
+    label: H-bridge (TB6612 / L298N)
+    pins: { pwm_a: LEFT_PWM_PIN, dir_a: LEFT_DIR_PIN, pwm_b: RIGHT_PWM_PIN, dir_b: RIGHT_DIR_PIN }
+controls:
+  - id: led
+    type: onoff
+    label: LED
+  - id: motor_left
+    type: level
+    label: Left motor
+    min: -100
+    max: 100
+    unit: "%"
+  - id: motor_right
+    type: level
+    label: Right motor
+    min: -100
+    max: 100
+    unit: "%"
+metrics:
+  - id: motor_left
+    unit: "%"
+  - id: motor_right
+    unit: "%"

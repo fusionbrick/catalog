@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/fusionbrick/catalog/schema/package.schema.json",
+  "title": "FusionBrick catalog package (fusionbrick.yaml)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "name", "summary", "version", "category", "license", "boards"],
+  "properties": {
+    "schema": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,48}$", "description": "Must match the folder name." },
+    "name": { "type": "string", "maxLength": 40 },
+    "summary": { "type": "string", "maxLength": 120 },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$", "description": "Semver. Released as git tag <id>@<version>." },
+    "category": { "enum": ["basics", "sensors", "actuators", "connectivity", "robotics"] },
+    "tags": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }, "maxItems": 8 },
+    "license": { "type": "string" },
+    "authors": { "type": "array", "items": { "type": "string" } },
+    "boards": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Supported board profiles. The platformio.ini is generated from the profile.",
+      "items": { "enum": ["esp32-devkitc-cp2102", "esp32-devkit-ch340", "esp32-c3-ch9102", "esp32-s3-usb-jtag", "arduino-uno", "arduino-mega"] }
+    },
+    "libs": {
+      "type": "array",
+      "description": "PlatformIO registry libraries, pinned: owner/name@version.",
+      "items": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_. -]+@[0-9][0-9A-Za-z.+-]*$" }
+    },
+    "buildFlags": {
+      "type": "array",
+      "description": "Only -D defines.",
+      "items": { "type": "string", "pattern": "^-D[A-Z_][A-Z0-9_]*(=[A-Za-z0-9_.\"\\\\-]+)?$" }
+    },
+    "telemetry": { "enum": ["fbserial", "none"], "default": "none", "description": "fbserial: uses lib/FusionBrickTelemetry; enables health and live panel." },
+    "fields": { "type": "array", "items": { "$ref": "#/$defs/field" } },
+    "wiring": { "type": "array", "items": { "$ref": "#/$defs/wire" } },
+    "controls": { "type": "array", "items": { "$ref": "#/$defs/control" } },
+    "metrics": { "type": "array", "items": { "$ref": "#/$defs/metric" } }
+  },
+  "$defs": {
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "label", "type"],
+      "properties": {
+        "key": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{1,40}$", "description": "Becomes #define <key> in fusionbrick_config.h." },
+        "label": { "type": "string", "maxLength": 40 },
+        "help": { "type": "string", "maxLength": 200 },
+        "type": { "enum": ["gpio", "int", "float", "string", "bool", "enum", "secret"] },
+        "default": { "type": ["string", "number", "boolean"] },
+        "defaults": {
+          "type": "object",
+          "description": "Per-board default (board profile → value). Wins over default.",
+          "additionalProperties": { "type": ["string", "number", "boolean"] }
+        },
+        "required": { "type": "boolean", "description": "No default: the user must fill it in." },
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "unit": { "type": "string", "maxLength": 12 },
+        "options": { "type": "array", "items": { "type": "string" }, "description": "For type enum." }
+      }
+    },
+    "wire": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "component", "pins"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "component": { "enum": ["led", "button", "relay", "servo", "buzzer", "motor-driver", "sensor"] },
+        "label": { "type": "string" },
+        "pins": {
+          "type": "object",
+          "description": "Component pin → field key of type gpio.",
+          "additionalProperties": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]+$" }
+        }
+      }
+    },
+    "control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_]+$", "description": "Same id the firmware serves via FbSerial." },
+        "type": { "enum": ["onoff", "level"] },
+        "label": { "type": "string" },
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "unit": { "type": "string" }
+      }
+    },
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "label": { "type": "string" },
+        "unit": { "type": "string" }
+      }
+    }
+  }
+}
