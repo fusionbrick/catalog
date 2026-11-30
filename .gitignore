@@ -1,0 +1,5 @@
+.pio/
+include/fusionbrick_config.h
+packages/*/include/fusionbrick_config.h
+packages/*/platformio.ini
+__pycache__/
