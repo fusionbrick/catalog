@@ -1,0 +1,12 @@
+schema: 1
+id: gpio-bridge
+name: GPIO bridge
+summary: Drive any safe pin from the Live panel, no code. On/off as g<pin>, PWM as p<pin>.
+version: 1.0.0
+category: basics
+tags: [gpio, pwm, controls, live]
+license: MIT
+authors: [FusionBrick]
+boards: [esp32-devkitc, esp32-doit, arduino-uno-r3, arduino-mega-2560-r3]
+telemetry: fbserial
+fields: []
