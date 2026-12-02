@@ -78,6 +78,9 @@
 #ifndef FB_SERIAL_MAX_EVENTS
 #define FB_SERIAL_MAX_EVENTS 4
 #endif
+#ifndef FB_SERIAL_MAX_INFO
+#define FB_SERIAL_MAX_INFO 4
+#endif
 #ifndef FB_SERIAL_MAX_CONTROLS
 #define FB_SERIAL_MAX_CONTROLS 8
 #endif
@@ -151,6 +154,19 @@ class FbSerial {
   }
 
   uint32_t bootCount() const { return fb_boot_count; }
+
+  // info: fato extra que vai no anúncio info/boot (ex.: "cam_url" da câmera).
+  // Repetir a mesma chave troca o valor. Só no ESP32 (memória do AVR é curta).
+#if defined(ESP32)
+  void info(const char *key, const char *value) {
+    for (int i = 0; i < _nx; i++) if (!strcmp(_x[i].k, key)) { strncpy(_x[i].v, value, sizeof(_x[i].v) - 1); _infoDue = true; return; }
+    if (_nx >= FB_SERIAL_MAX_INFO) return;
+    X &x = _x[_nx++];
+    strncpy(x.k, key, sizeof(x.k) - 1);
+    strncpy(x.v, value, sizeof(x.v) - 1);
+    _infoDue = true;
+  }
+#endif
 
   // onoff: liga/desliga um pino (LED, relé). activeLow para módulos que ligam em LOW.
   void onoff(const char *id, int pin, bool activeLow = false) {
@@ -373,6 +389,7 @@ class FbSerial {
     kv(F("partition"), part ? part->label : "?");
     snprintf(b, sizeof(b), "%02x:%02x:%02x:%02x:%02x:%02x", mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
     kv(F("mac"), b);
+    for (int i = 0; i < _nx; i++) { p(F(",\"")); p(_x[i].k); p(F("\":\"")); p(_x[i].v); p(F("\"")); }
     kvu(F("health_interval_s"), FB_SERIAL_INTERVAL_MS / 1000);
     p(F("}"));
     serve();
@@ -454,6 +471,11 @@ class FbSerial {
   char _ib[FB_SERIAL_LINE_LEN];
   int _in = 0;
   bool _infoDue = false;
+#if defined(ESP32)
+  struct X { char k[16] = {0}; char v[64] = {0}; };
+  X _x[FB_SERIAL_MAX_INFO];
+  int _nx = 0;
+#endif
 #if defined(__AVR__)
   uint8_t _mcusr = 0;
 #endif
