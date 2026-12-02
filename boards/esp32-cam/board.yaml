@@ -1,0 +1,32 @@
+# Sources: see sources.md
+schema: 1
+id: esp32-cam
+name: ESP32-CAM (AI-Thinker)
+vendor: AI-Thinker (and clones)
+aliases: []
+chip: esp32
+logic: 3.3V
+usb:
+- {vendorId: 1a86, productId: '7523', chip: CH340, note: through the ESP32-CAM-MB base; the board itself has no USB}
+flash:
+  runner: esptool
+  baud: 460800
+monitor:
+  baud: 115200
+platformio:
+  platform: espressif32
+  board: esp32cam
+  env: esp32cam
+builtin:
+  led: 33        # red LED on the back, active low; white flash LED is GPIO 4
+pins:
+  - {name: IO0, gpio: 0, caps: [gpio, strapping], notes: 'camera XCLK; LOW at boot = flash mode'}
+  - {name: U0T, gpio: 1, caps: [uart-tx], notes: 'serial to the Pi (FbSerial)'}
+  - {name: IO2, gpio: 2, caps: [gpio, pwm, strapping], notes: 'microSD data0 when the card is used'}
+  - {name: U0R, gpio: 3, caps: [uart-rx], notes: 'serial to the Pi (FbSerial)'}
+  - {name: IO4, gpio: 4, caps: [gpio, pwm], notes: 'flash LED; microSD data1'}
+  - {name: IO12, gpio: 12, caps: [gpio, pwm, strapping], notes: 'microSD data2; keep LOW at boot'}
+  - {name: IO13, gpio: 13, caps: [gpio, pwm], notes: 'microSD data3'}
+  - {name: IO14, gpio: 14, caps: [gpio, pwm], notes: 'microSD clock'}
+  - {name: IO15, gpio: 15, caps: [gpio, pwm, strapping], notes: 'microSD command'}
+  - {name: IO16, gpio: 16, caps: [gpio], notes: 'used by PSRAM: avoid'}
