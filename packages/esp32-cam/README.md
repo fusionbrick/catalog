@@ -17,3 +17,13 @@ anywhere; on the same network the app can open it directly.
 
 The board announces `cam_url` and `cam_status` over FbSerial, so the Pi finds
 the video without scanning the network.
+
+`cam_status` tells what is wrong when there is no video:
+
+| `cam_status` | Fix |
+|---|---|
+| `no Wi-Fi configured` | Fill `WIFI_SSID` / `WIFI_PASS` and deploy again |
+| `Wi-Fi network not found (2.4 GHz?)` | Check the network name; the ESP32 only sees 2.4 GHz |
+| `Wi-Fi password rejected` | Check the password |
+| `camera not found: check the ribbon` | Reseat the camera ribbon cable |
+| `streaming` | Video is live at `cam_url` |

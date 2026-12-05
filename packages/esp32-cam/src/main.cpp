@@ -114,7 +114,12 @@ static void startServers() {
 static void announce() {
   if (!camOk) { fb.info("cam_status", "camera not found: check the ribbon"); return; }
   if (strlen(WIFI_SSID) == 0) { fb.info("cam_status", "no Wi-Fi configured"); return; }
-  if (WiFi.status() != WL_CONNECTED) { fb.info("cam_status", "connecting to Wi-Fi"); return; }
+  switch (WiFi.status()) {
+    case WL_CONNECTED: break;
+    case WL_NO_SSID_AVAIL: fb.info("cam_status", "Wi-Fi network not found (2.4 GHz?)"); return;
+    case WL_CONNECT_FAILED: fb.info("cam_status", "Wi-Fi password rejected"); return;
+    default: fb.info("cam_status", "connecting to Wi-Fi"); return;
+  }
   char url[64];
   snprintf(url, sizeof(url), "http://%s:81/stream", WiFi.localIP().toString().c_str());
   fb.info("cam_url", url);

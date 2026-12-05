@@ -22,6 +22,9 @@ static const uint8_t PWM[] = {3, 5, 6, 9, 10, 11};
 #include <Arduino.h>
 #include <FbSerial.h>
 #include "fusionbrick_config.h"
+#if defined(ESP32)
+#include "motion.h"
+#endif
 
 FbSerial fb;
 
@@ -53,6 +56,12 @@ static Fn pwmFor(uint8_t pin) {
 void setup() {
   Serial.begin(115200);
   fb.begin(FB_PACKAGE_ID, FB_PACKAGE_VERSION);
+#if defined(ESP32)
+  if (motion::begin()) {
+    fb.grouped(motion::apply, motion::allow);
+    fb.info("motion", "lease-v1");
+  }
+#endif
   char id[6];
   for (uint8_t n : OUT) { snprintf(id, sizeof id, "g%u", n); fb.onoff(id, n); }
   for (uint8_t n : PWM) { snprintf(id, sizeof id, "p%u", n); fb.level(id, pwmFor(n), 0, 100); }

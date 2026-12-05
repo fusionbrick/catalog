@@ -2,7 +2,7 @@ schema: 1
 id: gpio-bridge
 name: GPIO bridge
 summary: Drive any safe pin from the Live panel, no code. On/off as g<pin>, PWM as p<pin>.
-version: 1.0.0
+version: 1.1.0
 category: basics
 tags: [gpio, pwm, controls, live]
 license: MIT
