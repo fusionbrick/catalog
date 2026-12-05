@@ -158,6 +158,9 @@ class FbSerial {
   // info: fato extra que vai no anúncio info/boot (ex.: "cam_url" da câmera).
   // Repetir a mesma chave troca o valor. Só no ESP32 (memória do AVR é curta).
 #if defined(ESP32)
+  using GroupHandler = bool (*)(const char *);
+  using CommandGuard = bool (*)(const char *);
+  void grouped(GroupHandler fn, CommandGuard guard) { _group = fn; _guard = guard; }
   void info(const char *key, const char *value) {
     for (int i = 0; i < _nx; i++) if (!strcmp(_x[i].k, key)) { strncpy(_x[i].v, value, sizeof(_x[i].v) - 1); _infoDue = true; return; }
     if (_nx >= FB_SERIAL_MAX_INFO) return;
@@ -265,7 +268,17 @@ class FbSerial {
 
   void handleLine(const char *l) {
     const char *at = strstr(l, "@fb ");  // tolera lixo antes (reset no meio da linha)
-    if (!at || !strstr(at, "\"cmd\"")) return;
+    if (!at) return;
+#if defined(ESP32)
+    const char *kind = field(at, "kind");
+    if (kind && !strncmp(kind, "\"lease\"", 7) && _group) {
+      const char *data = field(at, "group"), *id = field(at, "id");
+      bool ok = data && *data == '"' && _group(data + 1);
+      publishState(id ? atol(id) : 0, "lease", 0, ok ? nullptr : "grupo invalido");
+      return;
+    }
+#endif
+    if (!strstr(at, "\"cmd\"")) return;
     const char *pid = field(at, "id"), *pto = field(at, "to"), *pset = field(at, "set");
     if (!pto || !pset || *pto != '"') return;
     char to[FB_SERIAL_NAME_LEN] = {0};
@@ -274,6 +287,9 @@ class FbSerial {
     memcpy(to, pto + 1, e - pto - 1);
     double want = !strncmp(pset, "true", 4) ? 1 : !strncmp(pset, "false", 5) ? 0 : atof(pset);
     long id = pid ? atol(pid) : 0;
+#if defined(ESP32)
+    if (_guard && !_guard(to)) { publishState(id, to, 0, "saida em controle temporario"); return; }
+#endif
     for (int i = 0; i < _nc; i++) {
       C &c = _c[i];
       if (strcmp(c.id, to)) continue;
@@ -472,6 +488,8 @@ class FbSerial {
   int _in = 0;
   bool _infoDue = false;
 #if defined(ESP32)
+  GroupHandler _group = nullptr;
+  CommandGuard _guard = nullptr;
   struct X { char k[16] = {0}; char v[64] = {0}; };
   X _x[FB_SERIAL_MAX_INFO];
   int _nx = 0;

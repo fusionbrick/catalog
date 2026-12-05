@@ -18,3 +18,11 @@ Only safe pins are exposed (no flash, boot-strapping, input-only or USB serial p
 
 A pin used as both `g` and `p` follows the last command. Nothing is wired by
 default: confirm in the Studio what you connect to each pin.
+
+## Movimento com expiração (ESP32)
+
+A partir de 1.1.0, a placa anuncia `motion: lease-v1`. O monitor pode
+enviar até quatro saídas GPIO juntas com uma validade fixa de 300 ms.
+Inversões passam por zero e o temporizador do ESP32 para as saídas
+mesmo se o celular ou o Pi deixar de enviar comandos. Arduino Uno e
+Mega continuam usando os comandos individuais.
