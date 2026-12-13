@@ -28,6 +28,40 @@ static const uint8_t PWM[] = {3, 5, 6, 9, 10, 11};
 
 FbSerial fb;
 
+#if defined(ESP32)
+struct InputObservation {
+  uint8_t pin;
+  uint32_t transitions;
+  uint32_t lastEdgeMs;
+};
+static InputObservation inputs[] = {{34, 0, 0}, {35, 0, 0}};
+static portMUX_TYPE inputLock = portMUX_INITIALIZER_UNLOCKED;
+static uint32_t lastSampleMs;
+
+static void ARDUINO_ISR_ATTR recordEdge(void *arg) {
+  auto *input = static_cast<InputObservation *>(arg);
+  portENTER_CRITICAL_ISR(&inputLock);
+  ++input->transitions;
+  input->lastEdgeMs = millis();
+  portEXIT_CRITICAL_ISR(&inputLock);
+}
+
+static void sampleInputs() {
+  for (auto &input : inputs) {
+    portENTER_CRITICAL(&inputLock);
+    const uint32_t transitions = input.transitions;
+    const uint32_t lastEdgeMs = input.lastEdgeMs;
+    const int level = digitalRead(input.pin);
+    portEXIT_CRITICAL(&inputLock);
+    int64_t ageMs = transitions ? static_cast<uint32_t>(millis() - lastEdgeMs) : -1LL;
+    Serial.printf("@fb {\"v\":1,\"kind\":\"gpio_sample\",\"gpio\":{\"pin\":%u,\"level\":%d,"
+                  "\"transitions\":%lu,\"lastEdgeAgeMs\":%lld}}\n",
+                  static_cast<unsigned>(input.pin), level, static_cast<unsigned long>(transitions),
+                  static_cast<long long>(ageMs));
+  }
+}
+#endif
+
 // FbHandler is a plain function pointer: one instance per pin via template.
 template <uint8_t P>
 double pwm(double v) {
@@ -57,6 +91,11 @@ void setup() {
   Serial.begin(115200);
   fb.begin(FB_PACKAGE_ID, FB_PACKAGE_VERSION);
 #if defined(ESP32)
+  for (auto &input : inputs) {
+    pinMode(input.pin, INPUT);
+    attachInterruptArg(input.pin, recordEdge, &input, CHANGE);
+  }
+  fb.info("gpio_observe_v1", "34,35");
   if (motion::begin()) {
     fb.grouped(motion::apply, motion::allow);
     fb.info("motion", "lease-v1");
@@ -67,4 +106,13 @@ void setup() {
   for (uint8_t n : PWM) { snprintf(id, sizeof id, "p%u", n); fb.level(id, pwmFor(n), 0, 100); }
 }
 
-void loop() { fb.loop(); }
+void loop() {
+  fb.loop();
+#if defined(ESP32)
+  const uint32_t now = millis();
+  if (now - lastSampleMs >= 1000) {
+    lastSampleMs = now;
+    sampleInputs();
+  }
+#endif
+}
