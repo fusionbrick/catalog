@@ -67,6 +67,48 @@
         "rgbLed": { "type": "integer", "description": "GPIO of the addressable RGB LED." }
       }
     },
+    "power": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["inputs"],
+      "description": "How to power the board on its own (away from the Pi). Drives the 'disconnect and power' flow.",
+      "properties": {
+        "inputs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["pin", "volts", "minCurrentMa"],
+            "properties": {
+              "pin": { "type": "string", "description": "pins[].name with a power-* cap." },
+              "ground": { "type": "string", "description": "pins[].name with the ground cap to pair with." },
+              "volts": { "type": "number", "exclusiveMinimum": 0 },
+              "minCurrentMa": { "type": "integer", "minimum": 1 },
+              "recommendedCurrentMa": { "type": "integer", "minimum": 1 },
+              "note": { "type": "string" }
+            }
+          }
+        },
+        "never": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string" },
+          "description": "pins[].name that must never receive an external supply (shown as a strong warning)."
+        }
+      }
+    },
+    "programmer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "description": "How the board is flashed by the Pi.",
+      "properties": {
+        "kind": { "enum": ["usb-native", "base", "usb-serial"] },
+        "name": { "type": "string", "description": "e.g. ESP32-CAM-MB, FTDI adapter." },
+        "detachable": { "type": "boolean", "default": false, "description": "Can be removed after flashing." }
+      }
+    },
     "headers": {
       "type": "array",
       "description": "Physical headers. Omitted when no source states the physical order.",

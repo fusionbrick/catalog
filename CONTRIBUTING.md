@@ -9,6 +9,9 @@
    - `controls` / `metrics`: only with `telemetry: fbserial`, using the same
      ids your code passes to `fb.onoff`, `fb.level` and `fb.gauge`.
    - `libs`: PlatformIO libraries pinned to a version (`owner/name@1.2.3`).
+   - `operation`: `[usb]` (default) or `[usb, network]` when the firmware keeps
+     working away from the Pi (Wi-Fi). `network` lets the Studio guide the user
+     to disconnect and power the board; its boards should declare `power`.
 3. Write `README.md` for the person using the package: what it does, what to
    wire, what each setting means.
 4. Check it builds on every board:
@@ -32,9 +35,16 @@ Rules:
 2. List every header pin in order with its silkscreen name, GPIO and
    capabilities. If no source states the physical order, leave out
    `headers`/`position`.
-3. Write `boards/<id>/sources.md` with an official link for each section (pins,
+3. If the board can run on its own, declare `power.inputs` (pin, volts,
+   `minCurrentMa`, optional `recommendedCurrentMa`), `power.never` (pins that
+   must never receive external power, shown as a strong warning) and
+   `programmer` (`usb-native`, `base` or `usb-serial`, and whether it is
+   `detachable`). Power pins must also be listed in `pins` with a `power-*`
+   or `ground` cap. The Studio builds the "disconnect and power" steps from
+   this data, so no board-specific text lives in the app.
+4. Write `boards/<id>/sources.md` with an official link for each section (pins,
    USB, electrical limits). Mark anything that only comes from a bench test.
-4. Bump `version` in `hardware.yaml`.
+5. Bump `version` in `hardware.yaml`.
 
 # Adding a component
 

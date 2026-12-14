@@ -97,9 +97,21 @@ typedef double (*FbHandler)(double);
 #if defined(ESP32)
 RTC_NOINIT_ATTR static uint32_t fb_boot_count;
 RTC_NOINIT_ATTR static uint32_t fb_boot_magic;
+RTC_NOINIT_ATTR static uint32_t fb_unstable_boots;
 #else
 static uint32_t fb_boot_count __attribute__((section(".noinit")));
 static uint32_t fb_boot_magic __attribute__((section(".noinit")));
+static uint32_t fb_unstable_boots __attribute__((section(".noinit")));
+#endif
+
+// Modo seguro (ideia do safe_mode do ESPHome): boots seguidos que não chegam a ficar estáveis
+// (fonte fraca/brownout, pânico em loop) contam aqui. A partir de FB_SERIAL_SAFE_BOOTS a placa
+// anuncia safe_mode e o Studio sugere conferir a alimentação. Zera depois de FB_SERIAL_STABLE_MS.
+#ifndef FB_SERIAL_STABLE_MS
+#define FB_SERIAL_STABLE_MS 60000UL
+#endif
+#ifndef FB_SERIAL_SAFE_BOOTS
+#define FB_SERIAL_SAFE_BOOTS 3
 #endif
 
 class FbSerial {
@@ -116,11 +128,15 @@ class FbSerial {
     if (fb_boot_magic != 0xFB5E1A15) {
       fb_boot_magic = 0xFB5E1A15;
       fb_boot_count = 0;
+      fb_unstable_boots = 0;
     }
     fb_boot_count++;
+    fb_unstable_boots++;
+    _safeMode = fb_unstable_boots >= FB_SERIAL_SAFE_BOOTS;
     _lastLoopUs = micros();
     publishInfo("boot");
     _lastFlush = millis();
+    if (_safeMode) event("safe_mode", "unstable boots: check the power supply");
   }
 
   // gauge: métrica do usuário (último valor vence até o próximo health).
@@ -151,11 +167,20 @@ class FbSerial {
     if (gap > _maxGapUs) _maxGapUs = gap;
     _loops++;
     readCommands();
+    if (!_stable && millis() >= FB_SERIAL_STABLE_MS) {
+      _stable = true;
+      fb_unstable_boots = 0;
+      if (_safeMode) { _safeMode = false; event("safe_mode", "cleared"); _infoDue = true; }
+    }
     if (_infoDue && _out) { _infoDue = false; publishInfo("info"); }
     if (_forceFlush || millis() - _lastFlush >= FB_SERIAL_INTERVAL_MS) publishHealth();
   }
 
   uint32_t bootCount() const { return fb_boot_count; }
+  // safeMode: verdadeiro enquanto a placa vem de boots seguidos instáveis (o firmware pode
+  // pular o que consome mais energia, como o flash da câmera).
+  bool safeMode() const { return _safeMode; }
+  uint32_t unstableBoots() const { return fb_unstable_boots; }
 
   // info: fato extra que vai no anúncio info/boot (ex.: "cam_url" da câmera).
   // Repetir a mesma chave troca o valor. Só no ESP32 (memória do AVR é curta).
@@ -390,6 +415,8 @@ class FbSerial {
     char b[24];
     kv(F("reset_reason"), resetReason(esp_reset_reason()));
     kvu(F("boot_count"), fb_boot_count);
+    kvu(F("unstable_boots"), fb_unstable_boots);
+    kv(F("safe_mode"), _safeMode ? "1" : "0");
     kv(F("wakeup"), wakeup());
     kv(F("sdk"), ESP.getSdkVersion());
     kv(F("idf"), esp_get_idf_version());
@@ -419,6 +446,8 @@ class FbSerial {
 #else
     kv(F("reset_reason"), avrReset());
     kvu(F("boot_count"), fb_boot_count);
+    kvu(F("unstable_boots"), fb_unstable_boots);
+    kv(F("safe_mode"), _safeMode ? "1" : "0");
     kvu(F("arduino"), ARDUINO);
     kv(F("chip_model"), avrChip());
     kvu(F("cpu_mhz"), F_CPU / 1000000UL);
@@ -492,6 +521,7 @@ class FbSerial {
   char _ib[FB_SERIAL_LINE_LEN];
   int _in = 0;
   bool _infoDue = false;
+  bool _safeMode = false, _stable = false;
 #if defined(ESP32)
   FrameHandler _frames = nullptr;
   GroupHandler _group = nullptr;
