@@ -2,7 +2,7 @@ schema: 1
 id: esp32-cam
 name: Camera (ESP32-CAM)
 summary: Live video from the ESP32-CAM on your Wi-Fi, viewed in the Studio and the app through the Pi.
-version: 1.0.0
+version: 1.1.0
 category: sensors
 tags: [camera, video, mjpeg, wifi, live]
 license: MIT

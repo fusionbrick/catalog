@@ -86,7 +86,9 @@
 #endif
 #define FB_SERIAL_NAME_LEN 24
 #define FB_SERIAL_DETAIL_LEN 64
+#ifndef FB_SERIAL_LINE_LEN
 #define FB_SERIAL_LINE_LEN 200
+#endif
 #endif
 
 typedef double (*FbHandler)(double);
@@ -159,6 +161,8 @@ class FbSerial {
   // Repetir a mesma chave troca o valor. Só no ESP32 (memória do AVR é curta).
 #if defined(ESP32)
   using GroupHandler = bool (*)(const char *);
+  using FrameHandler = bool (*)(const char *);
+  void frames(FrameHandler handler) { _frames = handler; }
   using CommandGuard = bool (*)(const char *);
   void grouped(GroupHandler fn, CommandGuard guard) { _group = fn; _guard = guard; }
   void info(const char *key, const char *value) {
@@ -270,6 +274,7 @@ class FbSerial {
     const char *at = strstr(l, "@fb ");  // tolera lixo antes (reset no meio da linha)
     if (!at) return;
 #if defined(ESP32)
+    if (_frames && _frames(at)) return;
     const char *kind = field(at, "kind");
     if (kind && !strncmp(kind, "\"lease\"", 7) && _group) {
       const char *data = field(at, "group"), *id = field(at, "id");
@@ -488,6 +493,7 @@ class FbSerial {
   int _in = 0;
   bool _infoDue = false;
 #if defined(ESP32)
+  FrameHandler _frames = nullptr;
   GroupHandler _group = nullptr;
   CommandGuard _guard = nullptr;
   struct X { char k[16] = {0}; char v[64] = {0}; };
