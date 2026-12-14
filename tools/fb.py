@@ -78,6 +78,24 @@ def validate_hardware() -> tuple[list[str], list[str]]:
                 if (p["header"], p["position"]) in taken:
                     errs.append(f"boards/{bid}: two pins at {p['header']}:{p['position']}")
                 taken.add((p["header"], p["position"]))
+        caps_by_name: dict[str, set] = {}
+        for p in b.get("pins", []):
+            caps_by_name.setdefault(p["name"], set()).update(p["caps"])
+        power = b.get("power", {})
+        for i in power.get("inputs", []):
+            if not any(c.startswith("power-") for c in caps_by_name.get(i["pin"], ())):
+                errs.append(f"boards/{bid}: power input {i['pin']} is not a pin with a power-* cap")
+            if "ground" in i and "ground" not in caps_by_name.get(i["ground"], ()):
+                errs.append(f"boards/{bid}: power ground {i['ground']} is not a ground pin")
+            if i.get("recommendedCurrentMa", i["minCurrentMa"]) < i["minCurrentMa"]:
+                errs.append(f"boards/{bid}: power input {i['pin']} recommends less than its minimum")
+        for n in power.get("never", []):
+            if n not in caps_by_name:
+                errs.append(f"boards/{bid}: power.never pin {n} is not in pins")
+            if any(n == i["pin"] for i in power.get("inputs", [])):
+                errs.append(f"boards/{bid}: pin {n} is both a power input and in power.never")
+        if b.get("programmer", {}).get("detachable") and not power:
+            warns.append(f"boards/{bid}: detachable programmer without power.inputs: the board cannot be guided to run on its own")
         src = BOARDS_DIR / bid / "sources.md"
         if not src.is_file() or "http" not in src.read_text():
             errs.append(f"boards/{bid}: sources.md with official links is required")
@@ -110,6 +128,8 @@ def validate(pkg: str) -> tuple[list[str], list[str]]:
             errs.append(f"{pkg}: board {bid} does not exist in boards/ (use the board id, not an alias)")
         elif not all_boards[bid].get("platformio"):
             errs.append(f"{pkg}: board {bid} does not build")
+        elif "network" in m.get("operation", []) and not all_boards[bid].get("power"):
+            warns.append(f"{pkg}: runs over the network but board {bid} has no power.inputs: the Studio cannot guide powering it away from the Pi")
     for f in fields.values():
         has_default = "default" in f or f.get("defaults")
         if f.get("required") and has_default:

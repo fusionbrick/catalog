@@ -19,14 +19,32 @@ platformio:
   env: esp32cam
 builtin:
   led: 33        # red LED on the back, active low; white flash LED is GPIO 4
+power:
+  inputs:
+    - {pin: 5V, ground: GND, volts: 5, minCurrentMa: 1000, recommendedCurrentMa: 2000,
+       note: 'Wi-Fi + camera peaks; the flash LED adds more. A weak supply causes brownout reboots.'}
+  never: [3V3, VCC]
+programmer:
+  kind: base
+  name: ESP32-CAM-MB
+  detachable: true
+headers:
+- {id: J1, label: '5V side', pins: 8}
+- {id: J2, label: '3V3 side', pins: 8}
 pins:
-  - {name: IO0, gpio: 0, caps: [gpio, strapping], notes: 'camera XCLK; LOW at boot = flash mode'}
-  - {name: U0T, gpio: 1, caps: [uart-tx], notes: 'serial to the Pi (FbSerial)'}
-  - {name: IO2, gpio: 2, caps: [gpio, pwm, strapping], notes: 'microSD data0 when the card is used'}
-  - {name: U0R, gpio: 3, caps: [uart-rx], notes: 'serial to the Pi (FbSerial)'}
-  - {name: IO4, gpio: 4, caps: [gpio, pwm], notes: 'flash LED; microSD data1'}
-  - {name: IO12, gpio: 12, caps: [gpio, pwm, strapping], notes: 'microSD data2; keep LOW at boot'}
-  - {name: IO13, gpio: 13, caps: [gpio, pwm], notes: 'microSD data3'}
-  - {name: IO14, gpio: 14, caps: [gpio, pwm], notes: 'microSD clock'}
-  - {name: IO15, gpio: 15, caps: [gpio, pwm, strapping], notes: 'microSD command'}
-  - {name: IO16, gpio: 16, caps: [gpio], notes: 'used by PSRAM: avoid'}
+  - {name: 5V, header: J1, position: 1, caps: [power-5v], notes: 'supply input when running without the base'}
+  - {name: GND, header: J1, position: 2, caps: [ground]}
+  - {name: 3V3, header: J2, position: 1, caps: [power-3v3], notes: 'regulator output: never feed external power here'}
+  - {name: GND, header: J2, position: 4, caps: [ground]}
+  - {name: VCC, header: J2, position: 5, caps: [power-3v3], notes: 'output (3.3 V or 5 V by jumper): not an input'}
+  - {name: GND, header: J2, position: 8, caps: [ground]}
+  - {name: IO0, header: J2, position: 3, gpio: 0, caps: [gpio, strapping], notes: 'camera XCLK; LOW at boot = flash mode'}
+  - {name: U0T, header: J2, position: 7, gpio: 1, caps: [uart-tx], notes: 'serial to the Pi (FbSerial)'}
+  - {name: IO2, header: J1, position: 7, gpio: 2, caps: [gpio, pwm, strapping], notes: 'microSD data0 when the card is used'}
+  - {name: U0R, header: J2, position: 6, gpio: 3, caps: [uart-rx], notes: 'serial to the Pi (FbSerial)'}
+  - {name: IO4, header: J1, position: 8, gpio: 4, caps: [gpio, pwm], notes: 'flash LED; microSD data1'}
+  - {name: IO12, header: J1, position: 3, gpio: 12, caps: [gpio, pwm, strapping], notes: 'microSD data2; keep LOW at boot'}
+  - {name: IO13, header: J1, position: 4, gpio: 13, caps: [gpio, pwm], notes: 'microSD data3'}
+  - {name: IO14, header: J1, position: 6, gpio: 14, caps: [gpio, pwm], notes: 'microSD clock'}
+  - {name: IO15, header: J1, position: 5, gpio: 15, caps: [gpio, pwm, strapping], notes: 'microSD command'}
+  - {name: IO16, header: J2, position: 2, gpio: 16, caps: [gpio], notes: 'used by PSRAM: avoid'}

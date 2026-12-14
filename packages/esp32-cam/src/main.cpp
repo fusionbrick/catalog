@@ -8,7 +8,9 @@
 #include <WiFi.h>
 #include "esp_camera.h"
 #include "esp_http_server.h"
+#define FB_SERIAL_LINE_LEN 320
 #include <FbSerial.h>
+#include "camera_network.h"
 #include "fusionbrick_config.h"
 
 // AI-Thinker pin map (esp32-camera CAMERA_MODEL_AI_THINKER).
@@ -103,8 +105,12 @@ static esp_err_t captureHandler(httpd_req_t *req) {
 
 static void startServers() {
   httpd_config_t cfg = HTTPD_DEFAULT_CONFIG();
+  httpd_uri_t identity = {"/identity", HTTP_GET, cameraNetworkIdentity, nullptr};
   httpd_uri_t cap = {"/capture", HTTP_GET, captureHandler, nullptr};
-  if (httpd_start(&captureServer, &cfg) == ESP_OK) httpd_register_uri_handler(captureServer, &cap);
+  if (httpd_start(&captureServer, &cfg) == ESP_OK) {
+    httpd_register_uri_handler(captureServer, &cap);
+    httpd_register_uri_handler(captureServer, &identity);
+  }
   cfg.server_port = 81;
   cfg.ctrl_port += 1;
   httpd_uri_t st = {"/stream", HTTP_GET, streamHandler, nullptr};
@@ -129,6 +135,8 @@ static void announce() {
 void setup() {
   Serial.begin(115200);
   fb.begin(FB_PACKAGE_ID, FB_PACKAGE_VERSION);
+  fb.frames(cameraNetworkFrame);
+  fb.info("cam_network", "v1");
   fb.onoff("flash", FLASH_GPIO_NUM);
   camOk = startCamera();
   if (strlen(WIFI_SSID)) {
@@ -145,7 +153,10 @@ void loop() {
   wl_status_t now = WiFi.status();
   if (now != last) {
     last = now;
-    if (now == WL_CONNECTED && camOk && !streamServer) startServers();
+    if (now == WL_CONNECTED && camOk && !streamServer) {
+      startServers();
+      if (streamServer && captureServer) cameraNetworkStart();
+    }
     announce();
     fb.event("wifi", now == WL_CONNECTED ? "connected" : "disconnected");
   }

@@ -88,6 +88,14 @@
         "pattern": "^-D[A-Z_][A-Z0-9_]*(=[A-Za-z0-9_.\"\\\\-]+)?$"
       }
     },
+    "operation": {
+      "type": "array",
+      "uniqueItems": true,
+      "minItems": 1,
+      "items": { "enum": ["usb", "network"] },
+      "default": ["usb"],
+      "description": "usb: runs only through the Pi serial. network: also runs away from the Pi (Wi-Fi), enabling the 'disconnect and power' flow."
+    },
     "telemetry": {
       "enum": [
         "fbserial",
