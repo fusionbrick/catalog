@@ -1,0 +1,20 @@
+schema: 1
+id: l9110s
+name: Ponte H L9110S
+category: driver
+summary: Dois canais independentes para motores DC.
+pins:
+  - { id: a_ia, label: A-IA, connects: pwm }
+  - { id: a_ib, label: A-IB, connects: pwm }
+  - { id: b_ia, label: B-IA, connects: pwm }
+  - { id: b_ib, label: B-IB, connects: pwm }
+  - { id: vcc, label: VCC, connects: power }
+  - { id: gnd, label: GND, connects: ground }
+electrical:
+  supply: [external]
+  notes: Com tudo desligado, ligue VCC à fonte externa compatível com a ponte e o motor. Una o GND da ponte ao da fonte e ao do ESP32.
+provides:
+  capability: dc-motor-driver
+  channels:
+    - { id: A, inputs: [a_ia, a_ib], outputs: [A1, A2] }
+    - { id: B, inputs: [b_ia, b_ib], outputs: [B1, B2] }

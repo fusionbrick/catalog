@@ -9,6 +9,8 @@ license: MIT
 authors: [FusionBrick]
 boards: [esp32-devkitc, esp32-doit, arduino-uno-r3, arduino-mega-2560-r3]
 telemetry: fbserial
+outputs:
+  - {key: led, name: fb.led.state, kind: binary, label: LED, unit: "1", display: {mappings: {"0": Desligado, "1": Ligado}}, control: led}
 fields:
   - key: LED_PIN
     label: LED pin
@@ -23,6 +25,3 @@ controls:
   - id: led
     type: onoff
     label: LED
-metrics:
-  - id: led
-    label: LED state

@@ -1,0 +1,19 @@
+schema: 1
+id: ds18b20
+name: Temperatura DS18B20
+summary: 1-Wire, à prova d’água
+category: sensor
+pins:
+- id: signal_0
+  label: Dados
+  connects: onewire
+- id: vcc
+  label: VCC
+  connects: power
+- id: gnd
+  label: GND
+  connects: ground
+electrical:
+  supply:
+  - 3.3V
+  notes: Resistor de 4,7 kΩ entre Dados e 3,3V.

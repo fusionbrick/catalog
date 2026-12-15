@@ -317,8 +317,17 @@ class FbSerial {
     memcpy(to, pto + 1, e - pto - 1);
     double want = !strncmp(pset, "true", 4) ? 1 : !strncmp(pset, "false", 5) ? 0 : atof(pset);
     long id = pid ? atol(pid) : 0;
+    double v = 0;
+    const char *err = apply(to, want, v);
+    publishState(id, to, v, err);
+  }
+
+ public:
+  // apply: o mesmo comando da serial, para outros transportes (ex.: rede,
+  // FbNetControl.h). Devolve nullptr e o valor aplicado, ou o erro.
+  const char *apply(const char *to, double want, double &applied) {
 #if defined(ESP32)
-    if (_guard && !_guard(to)) { publishState(id, to, 0, "saida em controle temporario"); return; }
+    if (_guard && !_guard(to)) return "saida em controle temporario";
 #endif
     for (int i = 0; i < _nc; i++) {
       C &c = _c[i];
@@ -328,11 +337,13 @@ class FbSerial {
       if (c.type == ONOFF) want = want >= 0.5 ? 1 : 0;
       if (c.fn) c.v = c.fn(want);
       else { digitalWrite(c.pin, (want >= 0.5) != c.low ? HIGH : LOW); c.v = want; }
-      publishState(id, c.id, c.v, nullptr);
-      return;
+      applied = c.v;
+      return nullptr;
     }
-    publishState(id, to, 0, "nao atendo");
+    return "nao atendo";
   }
+
+ private:
 
   void publishState(long id, const char *to, double v, const char *err) {
     head("state");

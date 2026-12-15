@@ -1,0 +1,26 @@
+schema: 1
+id: ads1115
+name: ADS1115
+summary: 4 entradas analógicas
+category: sensor
+pins:
+- id: signal_0
+  label: SDA
+  connects: i2c-sda
+- id: signal_1
+  label: SCL
+  connects: i2c-scl
+- id: vcc
+  label: VCC
+  connects: power
+- id: gnd
+  label: GND
+  connects: ground
+electrical:
+  supply:
+  - 3.3V
+addresses:
+- '0x48'
+- '0x49'
+- '0x4A'
+- '0x4B'

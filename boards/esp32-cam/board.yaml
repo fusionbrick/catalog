@@ -22,7 +22,7 @@ builtin:
 power:
   inputs:
     - {pin: 5V, ground: GND, volts: 5, minCurrentMa: 1000, recommendedCurrentMa: 2000,
-       note: 'Wi-Fi + camera peaks; the flash LED adds more. A weak supply causes brownout reboots.'}
+       note: 'Wi-Fi + camera peaks; the flash LED adds more. A weak supply causes brownout reboots. AI-Thinker spec table (via secondary sources, official page unreachable on 2026-12-14): 4.75-5.25 V; about 180 mA at 5 V with the flash off and 310 mA with it at full brightness; supply of at least 2 A. Sources: manuals.plus ESP32-CAM user manual, jlcpcb.com/blog/esp32-cam-guide.'}
   never: [3V3, VCC]
 programmer:
   kind: base

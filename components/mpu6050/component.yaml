@@ -1,0 +1,24 @@
+schema: 1
+id: mpu6050
+name: MPU-6050
+summary: acelerômetro e giroscópio
+category: sensor
+pins:
+- id: signal_0
+  label: SDA
+  connects: i2c-sda
+- id: signal_1
+  label: SCL
+  connects: i2c-scl
+- id: vcc
+  label: VCC
+  connects: power
+- id: gnd
+  label: GND
+  connects: ground
+electrical:
+  supply:
+  - 3.3V
+addresses:
+- '0x68'
+- '0x69'

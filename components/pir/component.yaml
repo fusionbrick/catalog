@@ -1,0 +1,18 @@
+schema: 1
+id: pir
+name: Sensor de presença (PIR)
+summary: alguém passou
+category: sensor
+pins:
+- id: signal_0
+  label: Saída
+  connects: gpio-in
+- id: vcc
+  label: VCC
+  connects: power
+- id: gnd
+  label: GND
+  connects: ground
+electrical:
+  supply:
+  - 5V

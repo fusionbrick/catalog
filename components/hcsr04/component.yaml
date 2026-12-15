@@ -1,0 +1,22 @@
+schema: 1
+id: hcsr04
+name: Ultrassom HC-SR04
+summary: distância de 2 a 400 cm
+category: sensor
+pins:
+- id: signal_0
+  label: Trigger
+  connects: gpio-out
+- id: signal_1
+  label: Echo
+  connects: gpio-in
+- id: vcc
+  label: VCC
+  connects: power
+- id: gnd
+  label: GND
+  connects: ground
+electrical:
+  supply:
+  - 5V
+  notes: 'O Echo sai em 5 V: use um divisor de tensão para 3,3 V.'

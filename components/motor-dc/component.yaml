@@ -1,0 +1,14 @@
+schema: 1
+id: motor-dc
+name: Motor DC
+summary: Motor de corrente contínua, incluindo o TT amarelo.
+category: actuator
+pins:
+  - { id: terminal_1, label: Terminal 1, connects: motor-output }
+  - { id: terminal_2, label: Terminal 2, connects: motor-output }
+requirements: [dc-motor-driver]
+controls:
+  capability: bidirectional-velocity
+  blocks: [slider, hold]
+  testPercent: 30
+  validation: Confirme os dois sentidos e a parada ao soltar, com as rodas suspensas.
