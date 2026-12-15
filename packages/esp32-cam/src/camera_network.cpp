@@ -3,7 +3,7 @@
 #include <WiFi.h>
 #include "esp_crt_bundle.h"
 #include "esp_http_client.h"
-#include "mbedtls/md.h"
+#include <FbHmac.h>
 #include "camera_network.h"
 #include "fusionbrick_config.h"
 
@@ -121,9 +121,7 @@ esp_err_t cameraNetworkIdentity(httpd_req_t *request) {
   const Registration r = load();
   if (r.id.isEmpty()) return httpd_resp_send_err(request, HTTPD_404_NOT_FOUND, "camera sem cadastro");
   unsigned char mac[32];
-  if (mbedtls_md_hmac(mbedtls_md_info_from_type(MBEDTLS_MD_SHA256),
-      reinterpret_cast<const unsigned char *>(r.key.c_str()), r.key.length(),
-      reinterpret_cast<const unsigned char *>(nonce), 64, mac) != 0) {
+  if (!fbHmacSha256(r.key.c_str(), r.key.length(), nonce, 64, mac)) {
     return httpd_resp_send_500(request);
   }
   char proof[65];

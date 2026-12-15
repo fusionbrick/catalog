@@ -17,7 +17,7 @@
 #include <Arduino.h>
 #include <time.h>
 #include "esp_http_server.h"
-#include "mbedtls/md.h"
+#include <FbHmac.h>
 #include "FbSerial.h"
 
 #ifndef FB_NET_CONTROL_SKEW_S
@@ -48,9 +48,7 @@ inline esp_err_t handler(httpd_req_t *req) {
   }
   const String msg = String("fb-control\n") + ts + "\n" + to + "\n" + set;
   unsigned char mac[32];
-  if (mbedtls_md_hmac(mbedtls_md_info_from_type(MBEDTLS_MD_SHA256),
-                      reinterpret_cast<const unsigned char *>(key.c_str()), key.length(),
-                      reinterpret_cast<const unsigned char *>(msg.c_str()), msg.length(), mac) != 0) {
+  if (!fbHmacSha256(key.c_str(), key.length(), msg.c_str(), msg.length(), mac)) {
     return httpd_resp_send_500(req);
   }
   char want[65];
