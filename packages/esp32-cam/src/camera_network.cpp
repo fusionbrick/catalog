@@ -3,10 +3,13 @@
 #include <WiFi.h>
 #include "esp_crt_bundle.h"
 #include "esp_http_client.h"
-#include "mbedtls/md.h"
+#include <FbHmac.h>
 #include "camera_network.h"
+#include "fusionbrick_config.h"
 
 namespace {
+volatile bool rebootDue = false;
+
 struct Registration {
   String id;
   String key;
@@ -42,7 +45,7 @@ bool registerAddress(const Registration &r, const String &ip) {
   config.url = url.c_str();
   config.crt_bundle_attach = esp_crt_bundle_attach;
   config.method = HTTP_METHOD_POST;
-  config.timeout_ms = 3000;
+  config.timeout_ms = FB_HEALTH_LIVENESS_TIMEOUT_MS;
   config.disable_auto_redirect = true;
   esp_http_client_handle_t client = esp_http_client_init(&config);
   if (!client) return false;
@@ -56,19 +59,28 @@ bool registerAddress(const Registration &r, const String &ip) {
   return ok;
 }
 
+// Liveness from the camera side, like ESPHome's reboot_timeout: a registered
+// camera that cannot announce itself for this long restarts. It heals stuck
+// TLS/socket state (seen after hours of uptime) without anyone at the bench.
+// Both come from the package health in fusionbrick.yaml (fusionbrick_config.h).
+constexpr uint32_t ANNOUNCE_PERIOD_MS = FB_HEALTH_LIVENESS_PERIOD_MS;
+constexpr uint32_t REBOOT_TIMEOUT_MS = FB_HEALTH_REBOOT_TIMEOUT_MS;
+
 void reportAddress(void *) {
   String lastIP;
   String lastCamera;
   uint32_t lastReport = 0;
+  uint32_t lastOk = millis();
   for (;;) {
+    if (REBOOT_TIMEOUT_MS && !load().id.isEmpty() && millis() - lastOk >= REBOOT_TIMEOUT_MS) rebootDue = true;
     if (WiFi.status() == WL_CONNECTED && time(nullptr) > 1700000000) {
       const Registration r = load();
       const String ip = WiFi.localIP().toString();
-      if (!r.id.isEmpty() && (ip != lastIP || r.id != lastCamera || millis() - lastReport >= 15000)) {
+      if (!r.id.isEmpty() && (ip != lastIP || r.id != lastCamera || millis() - lastReport >= ANNOUNCE_PERIOD_MS)) {
         if (registerAddress(r, ip)) {
           lastCamera = r.id;
           lastIP = ip;
-          lastReport = millis();
+          lastReport = lastOk = millis();
         }
       }
     } else {
@@ -78,6 +90,10 @@ void reportAddress(void *) {
   }
 }
 }
+
+bool cameraNetworkRebootDue() { return rebootDue; }
+
+String cameraNetworkKey() { return load().key; }
 
 bool cameraNetworkFrame(const char *line) {
   if (!strstr(line, "\"kind\":\"camera_config\"")) return false;
@@ -105,9 +121,7 @@ esp_err_t cameraNetworkIdentity(httpd_req_t *request) {
   const Registration r = load();
   if (r.id.isEmpty()) return httpd_resp_send_err(request, HTTPD_404_NOT_FOUND, "camera sem cadastro");
   unsigned char mac[32];
-  if (mbedtls_md_hmac(mbedtls_md_info_from_type(MBEDTLS_MD_SHA256),
-      reinterpret_cast<const unsigned char *>(r.key.c_str()), r.key.length(),
-      reinterpret_cast<const unsigned char *>(nonce), 64, mac) != 0) {
+  if (!fbHmacSha256(r.key.c_str(), r.key.length(), nonce, 64, mac)) {
     return httpd_resp_send_500(request);
   }
   char proof[65];

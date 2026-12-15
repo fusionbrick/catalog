@@ -58,6 +58,62 @@ def schema_errors(kind: str, doc: dict, where: str) -> list[str]:
             for e in jsonschema.Draft202012Validator(schema).iter_errors(doc)]
 
 
+# UCUM codes the Studio formatter knows (platform spec 011). {annotation} is always fine.
+KNOWN_UNITS = {"s", "ms", "us", "min", "h", "By", "kBy", "Cel", "Hz", "kHz", "MHz", "%", "1", "/s", "dB[mW]", "dB",
+               "V", "mV", "A", "mA", "W", "mW", "m", "cm", "mm", "lx", "hPa", "Pa", "deg", "rad"}
+
+
+def entity_problems(where: str, ents: list[dict]) -> tuple[list[str], list[str]]:
+    """Rules of platform spec 011 the JSON schema cannot express."""
+    errs, warns = [], []
+    keys = [e["key"] for e in ents]
+    errs += [f"{where}: duplicated key {k}" for k in sorted(set(keys)) if keys.count(k) > 1]
+    names = [e.get("name", f"fb.{e['key']}") + str(sorted(e.get("attributes", {}).items())) for e in ents]
+    errs += [f"{where}: duplicated name {n}" for n in sorted(set(names)) if names.count(n) > 1]
+    for e in ents:
+        k, d = e["key"], e.get("display", {})
+        if "min" in d and "max" in d and d["min"] >= d["max"]:
+            errs.append(f"{where}: {k} display.min must be below display.max")
+        steps = d.get("thresholds", [])
+        if steps and steps[0]["value"] is not None:
+            errs.append(f"{where}: {k} first threshold step is the base: value null")
+        vals = [t["value"] for t in steps[1:]]
+        if any(v is None for v in vals) or vals != sorted(vals):
+            errs.append(f"{where}: {k} thresholds must ascend after the base step")
+        counter = e.get("instrument") == "counter"
+        if counter != (e.get("stateClass") == "total_increasing") and (counter or "stateClass" in e):
+            errs.append(f"{where}: {k} instrument counter goes with stateClass total_increasing")
+        u = e.get("unit")
+        if u and u not in KNOWN_UNITS and not (u.startswith("{") and u.endswith("}")):
+            warns.append(f"{where}: {k} unit {u} is not a UCUM code the Studio knows (see KNOWN_UNITS)")
+        if e["kind"] not in ("camera", "sensor", "binary", "text", "event", "value"):
+            warns.append(f"{where}: {k} kind {e['kind']} is not known yet: the Studio shows it as a value card")
+    return errs, warns
+
+
+def entity_schema() -> dict:
+    defs = json.loads((ROOT / "schema" / "package.schema.json").read_text())["$defs"]
+    return {"$defs": defs, "$ref": "#/$defs/entity"}
+
+
+def validate_metrics() -> tuple[list[str], list[str]]:
+    """telemetry/metrics.yaml: standard FbSerial metrics as entities (platform spec 011)."""
+    import jsonschema
+
+    where = "telemetry/metrics.yaml"
+    doc = yaml.safe_load((ROOT / "telemetry" / "metrics.yaml").read_text())
+    errs = [] if doc.get("schema") == 2 else [f"{where}: schema must be 2 (entity format, platform spec 011)"]
+    if not doc.get("semconv"):
+        errs.append(f"{where}: semconv (OpenTelemetry semantic conventions version) is required")
+    ents = doc.get("metrics", [])
+    v = jsonschema.Draft202012Validator(entity_schema())
+    errs += [f"{where}: {e.message} at {i}/{'/'.join(map(str, e.path))}" for i, m in enumerate(ents) for e in v.iter_errors(m)]
+    if errs:
+        return errs, []
+    e2, warns = entity_problems(where, ents)
+    return errs + e2, warns
+
+
 def validate_hardware() -> tuple[list[str], list[str]]:
     errs, warns = [], []
     seen_ids = {}
@@ -130,6 +186,27 @@ def validate(pkg: str) -> tuple[list[str], list[str]]:
             errs.append(f"{pkg}: board {bid} does not build")
         elif "network" in m.get("operation", []) and not all_boards[bid].get("power"):
             warns.append(f"{pkg}: runs over the network but board {bid} has no power.inputs: the Studio cannot guide powering it away from the Pi")
+    e2, w2 = entity_problems(pkg, m.get("outputs", []))
+    errs += e2
+    warns += w2
+    for o in m.get("outputs", []):
+        if o["kind"] != "camera" and m.get("telemetry") != "fbserial":
+            errs.append(f"{pkg}: output {o['key']} needs telemetry: fbserial to be published")
+    health = m.get("health", {})
+    net = "network" in m.get("operation", [])
+    live = health.get("liveness", {}).get("source")
+    if net and live not in ("announce", "snapshot"):
+        warns.append(f"{pkg}: runs over the network without a network liveness probe (health.liveness.source announce|snapshot): away from the Pi it shows Offline")
+    if live == "serial" and health.get("liveness", {}).get("periodSeconds", 5) != 5:
+        errs.append(f"{pkg}: serial liveness period is the FbSerial health interval (5 s)")
+    if live == "serial" and m.get("telemetry") != "fbserial":
+        errs.append(f"{pkg}: serial liveness needs telemetry: fbserial")
+    for kind in ("liveness", "readiness"):
+        pr = health.get(kind, {})
+        if pr.get("timeoutSeconds", 0) > pr.get("periodSeconds", 10**6):
+            errs.append(f"{pkg}: health.{kind}.timeoutSeconds is longer than periodSeconds")
+    if net and not health.get("rebootTimeoutSeconds"):
+        warns.append(f"{pkg}: runs over the network without health.rebootTimeoutSeconds: a stuck board needs someone at the bench")
     for f in fields.values():
         has_default = "default" in f or f.get("defaults")
         if f.get("required") and has_default:
@@ -225,10 +302,31 @@ def c_value(f: dict, v) -> str:
     return json.dumps(str(v))  # string, enum, secret: C string literal
 
 
+def effective_health(m: dict) -> dict:
+    """Package health with defaults filled in (same rules as the Studio API)."""
+    h = m.get("health", {})
+    default = {"source": "serial" if m.get("telemetry") == "fbserial" else "none",
+               "periodSeconds": 5, "timeoutSeconds": 5, "failureThreshold": 3, "successThreshold": 1}
+    live = {**default, **h.get("liveness", {})}
+    ready = {**live, **h.get("readiness", {})}
+    return {"liveness": live, "readiness": ready, "startupSeconds": h.get("startupSeconds", 60),
+            "rebootTimeoutSeconds": h.get("rebootTimeoutSeconds", 0)}
+
+
+def health_defines(h: dict) -> list[str]:
+    live = h["liveness"]
+    out = [f"#define FB_HEALTH_LIVENESS_SOURCE {json.dumps(live['source'])}",
+           f"#define FB_HEALTH_LIVENESS_PERIOD_MS {live['periodSeconds'] * 1000}",
+           f"#define FB_HEALTH_LIVENESS_TIMEOUT_MS {live['timeoutSeconds'] * 1000}",
+           f"#define FB_HEALTH_REBOOT_TIMEOUT_MS {h['rebootTimeoutSeconds'] * 1000}UL"]
+    return out
+
+
 def header(m: dict, vals: dict) -> str:
     lines = ["// Generated by FusionBrick from fusionbrick.yaml. Do not edit.", "#pragma once", "",
              f"#define FB_PACKAGE_ID {json.dumps(m['id'])}",
              f"#define FB_PACKAGE_VERSION {json.dumps(m['version'])}"]
+    lines += health_defines(effective_health(m))
     for f in m.get("fields", []):
         secret = "  // secret" if f["type"] == "secret" else ""
         lines.append(f"#define {f['key']} {c_value(f, vals[f['key']])}{secret}")
@@ -278,6 +376,8 @@ def main() -> int:
 
     if a.cmd == "validate":
         errs, warns = validate_hardware()
+        me, mw = validate_metrics()
+        errs, warns = errs + me, warns + mw
         for p in pkgs:
             e, w = validate(p)
             errs, warns = errs + e, warns + w

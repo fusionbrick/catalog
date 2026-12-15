@@ -6,8 +6,9 @@
    - `fields`: every value a user may change. Each one needs a `default`
      (or `defaults` per board) or `required: true`.
    - `wiring`: what to connect, pointing at `gpio` fields.
-   - `controls` / `metrics`: only with `telemetry: fbserial`, using the same
-     ids your code passes to `fb.onoff`, `fb.level` and `fb.gauge`.
+   - `controls` / `outputs`: only with `telemetry: fbserial` (except `camera`),
+     using the same ids/keys your code passes to `fb.onoff`, `fb.level` and
+     `fb.gauge`. Gauges are described as `outputs` entities (see below).
    - `libs`: PlatformIO libraries pinned to a version (`owner/name@1.2.3`).
    - `operation`: `[usb]` (default) or `[usb, network]` when the firmware keeps
      working away from the Pi (Wi-Fi). `network` lets the Studio guide the user
@@ -51,3 +52,50 @@ Rules:
 Create `components/<id>/component.yaml` (see `schema/component.schema.json`),
 add `variants` when a specific part changes pins or limits, and bump
 `hardware.yaml`.
+
+### `health` (package)
+
+Board health on the Kubernetes probe model, with ESPHome's keepalive and `reboot_timeout`. States shown by the Studio: `Starting` (inside `startupSeconds`), `Ready`, `Degraded` (alive, readiness failing), `Offline` (liveness failing).
+
+| Field | Meaning |
+|---|---|
+| `liveness.source` | `serial` (FbSerial health frames via the Pi), `announce` (board calls the API), `snapshot`, `none` |
+| `readiness.source` | what proves the board does its job (`snapshot` for cameras; `serial` for most) |
+| `periodSeconds`, `timeoutSeconds`, `failureThreshold`, `successThreshold` | as in Kubernetes; the state changes only after the threshold |
+| `startupSeconds` | grace after flash/boot before Offline |
+| `rebootTimeoutSeconds` | firmware restarts itself when it cannot report liveness this long; 0 off |
+
+Defaults when omitted (every `telemetry: fbserial` package): liveness `serial`, period 5 s (FbSerial health interval), timeout 5 s, 3 failures; readiness = liveness; startup 60 s; no reboot timeout. `operation: [network]` packages must declare a network liveness and should set `rebootTimeoutSeconds` (fb.py warns).
+
+### `outputs` (package)
+
+What the board produces, rendered automatically by the Studio (inspired by ESPHome entities and Home Assistant auto dashboards). The package declares; the firmware publishes each value under the same `key` (FbSerial metric/state; `camera` uses `cam_url`); the Studio picks the widget by `kind`.
+
+| `kind` | Widget |
+|---|---|
+| `camera` | live video + photo (+ `control`, e.g. flash) |
+| `sensor` | value with unit and decimals, short history, color by `display.thresholds` |
+| `binary` | on/off badge with `display.mappings` labels |
+| `text` | text value (`display.mappings` maps raw → label) |
+| `event` | timeline of recent events |
+| `value` / unknown | simple value card (future kinds work before they get a widget) |
+
+Each output is an **entity** (`schema/package.schema.json` `$defs/entity`), the same shape used by the standard metrics below. Standards and reasons: `platform/specs/011-padroes-de-observabilidade`.
+
+| Field | Standard | Meaning |
+|---|---|---|
+| `key`, `kind`, `label` | — | required; `key` is what the firmware publishes and never changes |
+| `name` | OpenTelemetry semconv (version in `telemetry/metrics.yaml`) | `hw.temperature`, `system.uptime`…; `fb.*` when OTel has none; default `fb.<key>`. Exported to Prometheus as `hw_temperature_celsius` |
+| `attributes` | OTel attributes | fixed labels for this key, e.g. `{system.memory.state: free}` → `system_memory_state="free"` |
+| `instrument` | OTel / Prometheus | `gauge` (default), `counter` (only goes up), `updowncounter` |
+| `deviceClass`, `stateClass`, `category` | Home Assistant | what the value is; `measurement` / `total_increasing`…; `diagnostic` goes to "Mais métricas", `config` |
+| `affordance` | W3C WoT | `property` (default), `action`, `event` (default for `kind: event`) |
+| `unit` | UCUM | `s`, `ms`, `By`, `Cel`, `MHz`, `%`, `1`, `/s`, `dB[mW]`, `{frame}`; the Studio prints °C, dBm, KB |
+| `display` | Grafana field config | `decimals`, `min`, `max`, `thresholds` (steps ascending, first `value: null`, colors `ok`/`info`/`warn`/`bad`), `mappings` (raw → label), `of` (key of the total, draws a bar) |
+| `help`, `group`, `order`, `visible`, `history`, `control` | — | text, Status section, order, shown by default, kept in history + sparkline, FbSerial serve id acting on it |
+
+`fb.py validate` also checks: unique `key` and `name`; `display.min < max`; thresholds order; `counter` ⇔ `total_increasing`; unit is a UCUM code the Studio knows (warning). Shown on the board Status tab automatically; the user may hide, reorder or pin to Live (saved per board, survives reflash).
+
+### Standard metrics (`telemetry/metrics.yaml`)
+
+Metrics every FbSerial board publishes (uptime, memory, temperature, loop, Wi-Fi…), described once as entities (`schema: 2`, `semconv` pins the OpenTelemetry version). The Studio Status tab shows, for each board, only the keys that board actually publishes, grouped and ordered from this file; package `outputs` add the package-specific ones (camera, motors). A key the firmware publishes with no description anywhere shows as a simple value card. Add a metric to FbSerial → describe it here in the same change.

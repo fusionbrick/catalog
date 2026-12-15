@@ -98,3 +98,11 @@ a deploy is always reproducible. Bump `version` to release a change.
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Licensed under [MIT](LICENSE).
+
+## Motor channels
+
+The motor-dc requirement is resolved against a driver's provides.capability.
+The L9110S exposes two exclusive channels. Inputs reference PWM pin IDs in
+order. Outputs label motor terminals. The Studio consumes the validated
+profiles through its sync-components target. Existing PWM/DIR packages keep
+the separate motor-driver definition.

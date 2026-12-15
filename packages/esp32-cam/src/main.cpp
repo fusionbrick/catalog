@@ -10,6 +10,7 @@
 #include "esp_http_server.h"
 #define FB_SERIAL_LINE_LEN 320
 #include <FbSerial.h>
+#include <FbNetControl.h>
 #include "camera_network.h"
 #include "fusionbrick_config.h"
 
@@ -110,6 +111,7 @@ static void startServers() {
   if (httpd_start(&captureServer, &cfg) == ESP_OK) {
     httpd_register_uri_handler(captureServer, &cap);
     httpd_register_uri_handler(captureServer, &identity);
+    fbNetControl(captureServer, fb, cameraNetworkKey);  // flash e demais controles fora da base
   }
   cfg.server_port = 81;
   cfg.ctrl_port += 1;
@@ -149,6 +151,12 @@ void setup() {
 
 void loop() {
   fb.loop();
+  if (cameraNetworkRebootDue()) {
+    fb.event("reboot_timeout", "no announce within health.rebootTimeoutSeconds, restarting");
+    fb.loop();
+    delay(200);
+    ESP.restart();
+  }
   static wl_status_t last = WL_IDLE_STATUS;
   wl_status_t now = WiFi.status();
   if (now != last) {

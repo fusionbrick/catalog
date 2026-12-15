@@ -1,0 +1,24 @@
+schema: 1
+id: bme280
+name: BME280
+summary: temperatura, umidade e pressão
+category: sensor
+pins:
+- id: signal_0
+  label: SDA
+  connects: i2c-sda
+- id: signal_1
+  label: SCL
+  connects: i2c-scl
+- id: vcc
+  label: VCC
+  connects: power
+- id: gnd
+  label: GND
+  connects: ground
+electrical:
+  supply:
+  - 3.3V
+addresses:
+- '0x76'
+- '0x77'

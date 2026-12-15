@@ -1,0 +1,195 @@
+# Métricas padrão do FbSerial (lib/FusionBrickTelemetry), no formato `entity`
+# (schema/package.schema.json $defs/entity; padrões em platform/specs/011).
+# O Studio mostra na aba Status de toda placa só as que a placa de fato publica.
+# Chave nova no firmware sem entrada aqui aparece como card simples ("value").
+#   key   chave publicada pelo firmware (nunca muda)
+#   name  nome OpenTelemetry (semconv abaixo) ou fb.* quando o OTel não tem
+#   unit  UCUM; o Studio imprime o rótulo (°C, dBm, KB)
+schema: 2
+semconv: "1.45.0"
+metrics:
+  - key: uptime_s
+    name: system.uptime
+    kind: sensor
+    label: Ligada há
+    unit: s
+    deviceClass: duration
+    stateClass: measurement
+    group: Sistema
+    order: 0
+
+  - key: boot_count
+    name: fb.boot.count
+    kind: sensor
+    label: Reinícios
+    help: Desde a última vez ligada na energia.
+    instrument: counter
+    stateClass: total_increasing
+    unit: "{boot}"
+    group: Sistema
+    order: 1
+
+  - key: temp_c
+    name: hw.temperature
+    kind: sensor
+    label: Temperatura do chip
+    unit: Cel
+    deviceClass: temperature
+    stateClass: measurement
+    group: Sistema
+    history: true
+    display:
+      decimals: 1
+      thresholds: [{value: null, color: ok}, {value: 70, color: warn}, {value: 80, color: bad}]
+    order: 2
+
+  - key: cpu_mhz
+    name: system.cpu.frequency
+    kind: sensor
+    label: Clock
+    unit: MHz
+    deviceClass: frequency
+    stateClass: measurement
+    category: diagnostic
+    group: Sistema
+    order: 3
+
+  - key: tasks
+    name: fb.process.count
+    kind: sensor
+    label: Tarefas
+    unit: "{task}"
+    stateClass: measurement
+    category: diagnostic
+    group: Sistema
+    visible: false
+    order: 4
+
+  - key: heap_free_b
+    name: system.memory.usage
+    attributes: {system.memory.state: free}
+    kind: sensor
+    label: Memória livre
+    unit: By
+    deviceClass: data_size
+    stateClass: measurement
+    group: Memória
+    history: true
+    display: {of: heap_size_b}
+    order: 10
+
+  - key: heap_size_b
+    name: system.memory.limit
+    kind: sensor
+    label: Memória total
+    unit: By
+    deviceClass: data_size
+    stateClass: measurement
+    category: diagnostic
+    group: Memória
+    visible: false
+    order: 9
+
+  - key: heap_used_pct
+    name: system.memory.utilization
+    kind: sensor
+    label: Memória em uso
+    unit: "%"
+    stateClass: measurement
+    group: Memória
+    display:
+      decimals: 0
+      min: 0
+      max: 100
+      thresholds: [{value: null, color: ok}, {value: 85, color: warn}, {value: 95, color: bad}]
+    order: 11
+
+  - key: heap_min_free_b
+    name: fb.memory.free.min
+    kind: sensor
+    label: Menor memória livre
+    help: Pior momento desde o boot.
+    unit: By
+    deviceClass: data_size
+    stateClass: measurement
+    category: diagnostic
+    group: Memória
+    visible: false
+    order: 12
+
+  - key: heap_max_alloc_b
+    name: fb.memory.largest_free_block
+    kind: sensor
+    label: Maior bloco livre
+    help: Abaixo de ~40 KB conexões seguras (TLS) falham.
+    unit: By
+    deviceClass: data_size
+    stateClass: measurement
+    category: diagnostic
+    group: Memória
+    visible: false
+    display:
+      thresholds: [{value: null, color: warn}, {value: 40000, color: ok}]
+    order: 13
+
+  - key: psram_free_b
+    name: fb.memory.psram.free
+    kind: sensor
+    label: PSRAM livre
+    unit: By
+    deviceClass: data_size
+    stateClass: measurement
+    category: diagnostic
+    group: Memória
+    visible: false
+    order: 14
+
+  - key: loop_rate_hz
+    name: fb.loop.rate
+    kind: sensor
+    label: Voltas do loop
+    unit: /s
+    deviceClass: frequency
+    stateClass: measurement
+    group: Desempenho
+    order: 20
+
+  - key: loop_max_ms
+    name: fb.loop.duration.max
+    kind: sensor
+    label: Pior volta do loop
+    unit: ms
+    deviceClass: duration
+    stateClass: measurement
+    group: Desempenho
+    display:
+      decimals: 1
+      thresholds: [{value: null, color: ok}, {value: 1000, color: warn}]
+    order: 21
+
+  - key: loop_stack_free_b
+    name: fb.loop.stack.free
+    kind: sensor
+    label: Pilha livre do loop
+    unit: By
+    deviceClass: data_size
+    stateClass: measurement
+    category: diagnostic
+    group: Desempenho
+    visible: false
+    display:
+      thresholds: [{value: null, color: warn}, {value: 1024, color: ok}]
+    order: 22
+
+  - key: rssi
+    name: fb.network.signal_strength
+    kind: sensor
+    label: Sinal Wi-Fi
+    unit: dB[mW]
+    deviceClass: signal_strength
+    stateClass: measurement
+    category: diagnostic
+    group: Rede
+    display:
+      thresholds: [{value: null, color: warn}, {value: -75, color: ok}]
+    order: 30

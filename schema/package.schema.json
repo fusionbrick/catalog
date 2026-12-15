@@ -92,8 +92,15 @@
       "type": "array",
       "uniqueItems": true,
       "minItems": 1,
-      "items": { "enum": ["usb", "network"] },
-      "default": ["usb"],
+      "items": {
+        "enum": [
+          "usb",
+          "network"
+        ]
+      },
+      "default": [
+        "usb"
+      ],
       "description": "usb: runs only through the Pi serial. network: also runs away from the Pi (Wi-Fi), enabling the 'disconnect and power' flow."
     },
     "telemetry": {
@@ -122,10 +129,106 @@
         "$ref": "#/$defs/control"
       }
     },
-    "metrics": {
+    "health": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Board health, modeled on Kubernetes probes (startup/liveness/readiness) and ESPHome keepalive/reboot_timeout. States: Starting, Ready, Degraded, Offline. Omitted: defaults from CONTRIBUTING.md (fbserial: serial liveness every 5 s, 3 failures).",
+      "properties": {
+        "liveness": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "source": {
+              "enum": [
+                "serial",
+                "announce",
+                "snapshot",
+                "none"
+              ],
+              "description": "serial: FbSerial health frames through the Pi. announce: the board calls the API over the network. snapshot: the Pi fetches a frame from the board. none: probe off."
+            },
+            "periodSeconds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3600
+            },
+            "timeoutSeconds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 60
+            },
+            "failureThreshold": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "successThreshold": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            }
+          },
+          "required": [
+            "source"
+          ]
+        },
+        "readiness": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "source": {
+              "enum": [
+                "serial",
+                "announce",
+                "snapshot",
+                "none"
+              ],
+              "description": "serial: FbSerial health frames through the Pi. announce: the board calls the API over the network. snapshot: the Pi fetches a frame from the board. none: probe off."
+            },
+            "periodSeconds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3600
+            },
+            "timeoutSeconds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 60
+            },
+            "failureThreshold": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "successThreshold": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            }
+          },
+          "required": [
+            "source"
+          ]
+        },
+        "startupSeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3600,
+          "description": "Grace after flash/boot before a missing liveness counts as Offline (state Starting)."
+        },
+        "rebootTimeoutSeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400,
+          "description": "Firmware restarts itself when liveness cannot be reported for this long (ESPHome reboot_timeout). 0 disables."
+        }
+      }
+    },
+    "outputs": {
       "type": "array",
+      "description": "What the board produces, shown automatically by the Studio (ESPHome entities style). One widget per kind; unknown kinds fall back to a value card. Items are entities (see $defs/entity).",
       "items": {
-        "$ref": "#/$defs/metric"
+        "$ref": "#/$defs/entity"
       }
     }
   },
@@ -273,22 +376,179 @@
         }
       }
     },
-    "metric": {
+    "entity": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "id"
+        "key",
+        "kind",
+        "label"
       ],
+      "description": "One thing the board exposes (platform spec 011). Same shape in package outputs and telemetry/metrics.yaml. Terms: W3C WoT (affordance), Home Assistant (deviceClass, stateClass, category), OpenTelemetry semconv (name, instrument), UCUM (unit), Grafana field config (display).",
       "properties": {
-        "id": {
+        "key": {
           "type": "string",
-          "pattern": "^[a-z0-9_]+$"
+          "pattern": "^[a-z0-9_]+$",
+          "description": "Key the firmware publishes (FbSerial metric/state name, or cam_url for camera). Never renamed."
         },
-        "label": {
-          "type": "string"
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$",
+          "description": "OpenTelemetry semantic-convention name (system.uptime, hw.temperature) or fb.* when OTel has none. Exported to Prometheus as name with dots→_ plus unit suffix (and _total for counters). Omitted: fb.<key>."
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)*$"
+          },
+          "description": "OpenTelemetry attributes fixed for this key (system.memory.state: free). Exported as Prometheus labels (dots→_)."
+        },
+        "kind": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "Widget: camera | sensor | binary | text | event | value (others render as a value card)."
+        },
+        "affordance": {
+          "enum": [
+            "property",
+            "action",
+            "event"
+          ],
+          "description": "W3C WoT interaction. Default: event for kind event, property otherwise."
+        },
+        "instrument": {
+          "enum": [
+            "gauge",
+            "counter",
+            "updowncounter"
+          ],
+          "default": "gauge",
+          "description": "OpenTelemetry/Prometheus type. counter = only goes up (Prometheus _total)."
+        },
+        "deviceClass": {
+          "type": "string",
+          "pattern": "^[a-z_]+$",
+          "description": "Home Assistant device_class: temperature, duration, data_size, signal_strength, frequency, power_factor…"
+        },
+        "stateClass": {
+          "enum": [
+            "measurement",
+            "measurement_angle",
+            "total",
+            "total_increasing"
+          ],
+          "description": "Home Assistant state_class: how to aggregate over time."
+        },
+        "category": {
+          "enum": [
+            "diagnostic",
+            "config"
+          ],
+          "description": "Home Assistant entity_category. diagnostic: shown under 'Mais métricas'. Omitted: primary."
         },
         "unit": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^\\S+$",
+          "description": "UCUM code (case-sensitive): s, ms, By, Cel, Hz, MHz, %, 1, /s, dB[mW], {annotation}. The Studio prints the human label (°C, dBm, KB)."
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "help": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "group": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Section title on the Status tab (Sistema, Memória, Rede…)."
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "visible": {
+          "type": "boolean",
+          "default": true,
+          "description": "Shown by default; the user can still hide or pin it."
+        },
+        "history": {
+          "type": "boolean",
+          "description": "Kept in history and drawn as a sparkline."
+        },
+        "control": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$",
+          "description": "Id of a FbSerial serve control acting on this output (e.g. the camera flash)."
+        },
+        "display": {
+          "$ref": "#/$defs/display"
+        }
+      }
+    },
+    "display": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Grafana field config subset (unit stays at entity level).",
+      "properties": {
+        "decimals": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "min": {
+          "type": "number",
+          "description": "Gauge/bar lower bound."
+        },
+        "max": {
+          "type": "number",
+          "description": "Gauge/bar upper bound."
+        },
+        "thresholds": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Grafana absolute threshold steps, ascending; first step value null (base).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "color"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "color": {
+                "enum": [
+                  "ok",
+                  "info",
+                  "warn",
+                  "bad"
+                ]
+              }
+            }
+          }
+        },
+        "mappings": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Grafana value mappings: raw value → label (\"1\": \"Ligado\")."
+        },
+        "of": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$",
+          "description": "FusionBrick extension: key of the total, to draw a bar (free of total)."
         }
       }
     }

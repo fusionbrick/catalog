@@ -9,6 +9,9 @@ license: MIT
 authors: [FusionBrick]
 boards: [esp32-devkitc, esp32-doit]
 telemetry: fbserial
+outputs:
+  - {key: motor_left, name: fb.motor.left.duty, kind: sensor, label: Motor esquerdo, unit: "%", stateClass: measurement, display: {min: -100, max: 100}, control: motor_left, order: 0}
+  - {key: motor_right, name: fb.motor.right.duty, kind: sensor, label: Motor direito, unit: "%", stateClass: measurement, display: {min: -100, max: 100}, control: motor_right, order: 1}
 fields:
   - key: LED_PIN
     label: Status LED pin
@@ -60,9 +63,4 @@ controls:
     label: Right motor
     min: -100
     max: 100
-    unit: "%"
-metrics:
-  - id: motor_left
-    unit: "%"
-  - id: motor_right
     unit: "%"
