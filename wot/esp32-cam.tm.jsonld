@@ -1,0 +1,93 @@
+{
+  "@context": [
+    "https://www.w3.org/2022/wot/td/v1.1",
+    {
+      "saref": "https://saref.etsi.org/core/",
+      "fb": "https://github.com/fusionbrick/catalog/ns#"
+    }
+  ],
+  "@type": "tm:ThingModel",
+  "id": "urn:fusionbrick:{{EDGE}}:{{PORT}}",
+  "title": "Camera (ESP32-CAM)",
+  "description": "Live video from the ESP32-CAM on your Wi-Fi, viewed in the Studio and the app through the Pi.",
+  "version": {
+    "model": "1.2.0"
+  },
+  "base": "{{API}}/api/v1/edges/{{EDGE}}/devices/{{PORT}}/",
+  "securityDefinitions": {
+    "bearer": {
+      "scheme": "bearer",
+      "in": "header",
+      "format": "jwt"
+    }
+  },
+  "security": "bearer",
+  "links": [
+    {
+      "rel": "tm:extends",
+      "href": "./fbserial-base.tm.jsonld",
+      "type": "application/tm+json"
+    }
+  ],
+  "properties": {
+    "camera": {
+      "title": "Câmera",
+      "description": "Vídeo e foto da placa",
+      "type": "string",
+      "contentMediaType": "image/jpeg",
+      "readOnly": true
+    },
+    "frames": {
+      "title": "Quadros enviados",
+      "description": "Desde o boot.",
+      "unit": "{frame}",
+      "fb:stateClass": "total_increasing",
+      "fb:category": "diagnostic",
+      "fb:group": "Câmera",
+      "type": "integer",
+      "fb:metric": "fb.camera.frames",
+      "readOnly": true
+    },
+    "flash": {
+      "title": "LED do flash",
+      "@type": "saref:OnOffState",
+      "type": "boolean"
+    },
+    "WIFI_SSID": {
+      "title": "Rede Wi-Fi",
+      "fb:category": "config",
+      "type": "string",
+      "fb:apply": "reflash",
+      "default": ""
+    },
+    "WIFI_PASS": {
+      "title": "Senha do Wi-Fi",
+      "fb:category": "config",
+      "type": "string",
+      "fb:apply": "reflash",
+      "writeOnly": true
+    },
+    "FRAME_SIZE": {
+      "title": "Resolução",
+      "fb:category": "config",
+      "type": "string",
+      "fb:apply": "reflash",
+      "enum": [
+        "QVGA",
+        "VGA",
+        "SVGA",
+        "HD"
+      ],
+      "default": "VGA"
+    },
+    "JPEG_QUALITY": {
+      "title": "Qualidade JPEG (menor = melhor)",
+      "fb:category": "config",
+      "type": "integer",
+      "minimum": 8,
+      "maximum": 40,
+      "fb:apply": "reflash",
+      "default": 12
+    }
+  }
+}

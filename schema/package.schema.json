@@ -16,7 +16,8 @@
   ],
   "properties": {
     "schema": {
-      "const": 1
+      "const": 2,
+      "description": "2: settings and controls are entities (platform spec 011). Format 1 (fields, controls with id/type) is rejected."
     },
     "id": {
       "type": "string",
@@ -111,10 +112,11 @@
       "default": "none",
       "description": "fbserial: uses lib/FusionBrickTelemetry; enables health and live panel."
     },
-    "fields": {
+    "settings": {
       "type": "array",
+      "description": "Values the user may change. Saved per board; survive a reflash.",
       "items": {
-        "$ref": "#/$defs/field"
+        "$ref": "#/$defs/setting"
       }
     },
     "wiring": {
@@ -125,6 +127,7 @@
     },
     "controls": {
       "type": "array",
+      "description": "What the firmware obeys (FbSerial serve: fb.onoff, fb.level).",
       "items": {
         "$ref": "#/$defs/control"
       }
@@ -233,27 +236,19 @@
     }
   },
   "$defs": {
-    "field": {
+    "setting": {
       "type": "object",
       "additionalProperties": false,
       "required": [
         "key",
-        "label",
-        "type"
+        "type",
+        "label"
       ],
+      "description": "Writable entity with category config (platform spec 011). The widget comes from type.",
       "properties": {
         "key": {
           "type": "string",
-          "pattern": "^[A-Z][A-Z0-9_]{1,40}$",
-          "description": "Becomes #define <key> in fusionbrick_config.h."
-        },
-        "label": {
-          "type": "string",
-          "maxLength": 40
-        },
-        "help": {
-          "type": "string",
-          "maxLength": 200
+          "description": "apply reflash: UPPER_CASE, becomes #define <key> in fusionbrick_config.h. apply live: the lower_case id the firmware serves."
         },
         "type": {
           "enum": [
@@ -265,6 +260,38 @@
             "enum",
             "secret"
           ]
+        },
+        "apply": {
+          "enum": [
+            "reflash",
+            "live"
+          ],
+          "default": "reflash",
+          "description": "reflash: compiled in, needs a new flash. live: sent as a command, applies at once."
+        },
+        "label": {
+          "$ref": "#/$defs/entity/properties/label"
+        },
+        "help": {
+          "$ref": "#/$defs/entity/properties/help"
+        },
+        "group": {
+          "$ref": "#/$defs/entity/properties/group"
+        },
+        "order": {
+          "$ref": "#/$defs/entity/properties/order"
+        },
+        "visible": {
+          "$ref": "#/$defs/entity/properties/visible"
+        },
+        "deviceClass": {
+          "$ref": "#/$defs/entity/properties/deviceClass"
+        },
+        "unit": {
+          "$ref": "#/$defs/entity/properties/unit"
+        },
+        "display": {
+          "$ref": "#/$defs/entity/properties/display"
         },
         "default": {
           "type": [
@@ -289,22 +316,125 @@
           "description": "No default: the user must fill it in."
         },
         "min": {
-          "type": "number"
+          "type": "number",
+          "description": "Lowest accepted value."
         },
         "max": {
-          "type": "number"
+          "type": "number",
+          "description": "Highest accepted value."
         },
-        "unit": {
-          "type": "string",
-          "maxLength": 12
+        "step": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Increment of the control."
         },
         "options": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "For type enum."
+          "description": "For type enum. Labels go in display.mappings (raw → label).",
+          "minItems": 1,
+          "uniqueItems": true
         }
+      },
+      "if": {
+        "properties": {
+          "apply": {
+            "const": "live"
+          }
+        },
+        "required": [
+          "apply"
+        ]
+      },
+      "then": {
+        "properties": {
+          "key": {
+            "pattern": "^[a-z][a-z0-9_]*$"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "key": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,40}$"
+          }
+        }
+      }
+    },
+    "control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "kind",
+        "label"
+      ],
+      "description": "Writable entity (platform spec 011), named as in Home Assistant: switch (on/off) or number (range).",
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$",
+          "description": "Same id the firmware serves via FbSerial."
+        },
+        "kind": {
+          "enum": [
+            "switch",
+            "number"
+          ],
+          "description": "switch: fb.onoff. number: fb.level."
+        },
+        "label": {
+          "$ref": "#/$defs/entity/properties/label"
+        },
+        "help": {
+          "$ref": "#/$defs/entity/properties/help"
+        },
+        "group": {
+          "$ref": "#/$defs/entity/properties/group"
+        },
+        "order": {
+          "$ref": "#/$defs/entity/properties/order"
+        },
+        "visible": {
+          "$ref": "#/$defs/entity/properties/visible"
+        },
+        "deviceClass": {
+          "$ref": "#/$defs/entity/properties/deviceClass"
+        },
+        "unit": {
+          "$ref": "#/$defs/entity/properties/unit"
+        },
+        "display": {
+          "$ref": "#/$defs/entity/properties/display"
+        },
+        "min": {
+          "type": "number",
+          "description": "Lowest accepted value."
+        },
+        "max": {
+          "type": "number",
+          "description": "Highest accepted value."
+        },
+        "step": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Increment of the control."
+        }
+      },
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "number"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "min",
+          "max"
+        ]
       }
     },
     "wire": {
@@ -343,39 +473,6 @@
         }
       }
     },
-    "control": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "id",
-        "type"
-      ],
-      "properties": {
-        "id": {
-          "type": "string",
-          "pattern": "^[a-z0-9_]+$",
-          "description": "Same id the firmware serves via FbSerial."
-        },
-        "type": {
-          "enum": [
-            "onoff",
-            "level"
-          ]
-        },
-        "label": {
-          "type": "string"
-        },
-        "min": {
-          "type": "number"
-        },
-        "max": {
-          "type": "number"
-        },
-        "unit": {
-          "type": "string"
-        }
-      }
-    },
     "entity": {
       "type": "object",
       "additionalProperties": false,
@@ -384,7 +481,7 @@
         "kind",
         "label"
       ],
-      "description": "One thing the board exposes (platform spec 011). Same shape in package outputs and telemetry/metrics.yaml. Terms: W3C WoT (affordance), Home Assistant (deviceClass, stateClass, category), OpenTelemetry semconv (name, instrument), UCUM (unit), Grafana field config (display).",
+      "description": "One thing the board exposes (platform spec 011). Same shape in package outputs and telemetry/metrics.yaml; settings and controls reuse its properties. Terms: W3C WoT (affordance), Home Assistant (deviceClass, stateClass, category), OpenTelemetry semconv (name, instrument), UCUM (unit), Grafana field config (display).",
       "properties": {
         "key": {
           "type": "string",
@@ -484,7 +581,7 @@
         "control": {
           "type": "string",
           "pattern": "^[a-z0-9_]+$",
-          "description": "Id of a FbSerial serve control acting on this output (e.g. the camera flash)."
+          "description": "Key of the control acting on this output (e.g. the camera flash). Same key as the output: one readable and writable property."
         },
         "display": {
           "$ref": "#/$defs/display"
