@@ -1,8 +1,8 @@
-schema: 1
+schema: 2
 id: rover
 name: Two-motor rover
 summary: Drive a two-wheel rover from the Live panel with an H-bridge.
-version: 1.1.0
+version: 1.2.0
 category: robotics
 tags: [motors, h-bridge, controls, live]
 license: MIT
@@ -12,7 +12,7 @@ telemetry: fbserial
 outputs:
   - {key: motor_left, name: fb.motor.left.duty, kind: sensor, label: Motor esquerdo, unit: "%", stateClass: measurement, display: {min: -100, max: 100}, control: motor_left, order: 0}
   - {key: motor_right, name: fb.motor.right.duty, kind: sensor, label: Motor direito, unit: "%", stateClass: measurement, display: {min: -100, max: 100}, control: motor_right, order: 1}
-fields:
+settings:
   - key: LED_PIN
     label: Status LED pin
     type: gpio
@@ -49,17 +49,17 @@ wiring:
     label: H-bridge (TB6612 / L298N)
     pins: { pwm_a: LEFT_PWM_PIN, dir_a: LEFT_DIR_PIN, pwm_b: RIGHT_PWM_PIN, dir_b: RIGHT_DIR_PIN }
 controls:
-  - id: led
-    type: onoff
+  - key: led
+    kind: switch
     label: LED
-  - id: motor_left
-    type: level
+  - key: motor_left
+    kind: number
     label: Left motor
     min: -100
     max: 100
     unit: "%"
-  - id: motor_right
-    type: level
+  - key: motor_right
+    kind: number
     label: Right motor
     min: -100
     max: 100

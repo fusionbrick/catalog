@@ -1,8 +1,8 @@
-schema: 1
+schema: 2
 id: esp32-cam
 name: Camera (ESP32-CAM)
 summary: Live video from the ESP32-CAM on your Wi-Fi, viewed in the Studio and the app through the Pi.
-version: 1.1.3
+version: 1.2.0
 category: sensors
 tags: [camera, video, mjpeg, wifi, live]
 license: MIT
@@ -18,7 +18,7 @@ health:
   readiness: {source: snapshot, periodSeconds: 15, timeoutSeconds: 8, failureThreshold: 3, successThreshold: 1}
   rebootTimeoutSeconds: 900
 operation: [usb, network]
-fields:
+settings:
   - key: WIFI_SSID
     label: Rede Wi-Fi
     type: string
@@ -31,6 +31,7 @@ fields:
     label: Resolução
     type: enum
     options: [QVGA, VGA, SVGA, HD]
+    display: {mappings: {QVGA: 320 × 240, VGA: 640 × 480, SVGA: 800 × 600, HD: 1280 × 720}}
     default: VGA
   - key: JPEG_QUALITY
     label: Qualidade JPEG (menor = melhor)
@@ -39,6 +40,6 @@ fields:
     min: 8
     max: 40
 controls:
-  - id: flash
-    type: onoff
+  - key: flash
+    kind: switch
     label: LED do flash

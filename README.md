@@ -36,7 +36,7 @@ official documents its data came from.
 
 Components (`led`, `button`, `relay`, `servo`, `buzzer`, `motor-driver`,
 `sensor`) describe their pins and electrical needs; packages wire them to
-GPIO fields.
+GPIO settings.
 
 `boards/` and `components/` are versioned together as `hardware@<version>`
 (`hardware.yaml`).
@@ -53,6 +53,7 @@ boards/<id>/sources.md      # official sources for each section
 components/<id>/component.yaml
 lib/FusionBrickTelemetry/   # FbSerial: health, metrics and controls over USB
 schema/                     # package, board and component schemas
+wot/                        # generated W3C Thing Models (tools/fb.py wot)
 tools/fb.py                 # validate, generate config, build locally
 ```
 
@@ -61,11 +62,12 @@ There is no `platformio.ini` in a package: it is generated from the board's
 
 ## How settings reach the code
 
-Each entry in `fields` becomes a `#define` in `include/fusionbrick_config.h`,
+Each entry in `settings` becomes a `#define` in `include/fusionbrick_config.h`
+(except `apply: live`, sent to the board as a command),
 generated before every build with the values chosen in the Studio:
 
 ```yaml
-fields:
+settings:
   - key: LED_PIN
     label: LED pin
     type: gpio          # gpio | int | float | string | bool | enum | secret
@@ -78,7 +80,7 @@ fields:
 pinMode(LED_PIN, OUTPUT);
 ```
 
-`FB_PACKAGE_ID` and `FB_PACKAGE_VERSION` are always defined. Fields of type
+`FB_PACKAGE_ID` and `FB_PACKAGE_VERSION` are always defined. Settings of type
 `secret` never show up in logs or releases.
 
 ## Build locally
