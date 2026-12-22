@@ -4,53 +4,297 @@
   "title": "FusionBrick component (components/<id>/component.yaml)",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "id", "name", "category", "pins"],
+  "required": [
+    "schema",
+    "id",
+    "name",
+    "category",
+    "pins"
+  ],
   "properties": {
-    "schema": { "const": 1 },
-    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,48}$", "description": "Must match the folder name." },
-    "name": { "type": "string", "maxLength": 60 },
-    "summary": { "type": "string", "maxLength": 160 },
-    "category": { "enum": ["output", "input", "actuator", "sensor", "driver", "power"] },
+    "schema": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,48}$",
+      "description": "Must match the folder name."
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "category": {
+      "enum": [
+        "output",
+        "input",
+        "actuator",
+        "sensor",
+        "driver",
+        "power"
+      ]
+    },
     "pins": {
       "type": "array",
       "minItems": 1,
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "label", "connects"],
+        "required": [
+          "id",
+          "label",
+          "connects"
+        ],
         "properties": {
-          "id": { "type": "string", "pattern": "^[a-z0-9_]+$", "description": "Used as the key in a package's wiring.pins." },
-          "label": { "type": "string" },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$",
+            "description": "Used as the key in a package's wiring.pins."
+          },
+          "label": {
+            "type": "string"
+          },
           "connects": {
             "description": "What this pin goes to on the board. A package maps only 'gpio' pins to fields; power/ground are shown in the diagram.",
-            "enum": ["gpio-out", "gpio-in", "pwm", "adc", "onewire", "motor-output", "i2c-sda", "i2c-scl", "power", "ground"]
+            "enum": [
+              "gpio-out",
+              "gpio-in",
+              "pwm",
+              "adc",
+              "onewire",
+              "motor-output",
+              "i2c-sda",
+              "i2c-scl",
+              "power",
+              "ground"
+            ]
           }
         }
       }
     },
-    "electrical": { "$ref": "#/$defs/electrical" },
+    "electrical": {
+      "$ref": "#/$defs/electrical"
+    },
     "variants": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "name"],
+        "required": [
+          "id",
+          "name"
+        ],
         "properties": {
-          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
-          "name": { "type": "string" },
-          "notes": { "type": "string" },
-          "electrical": { "$ref": "#/$defs/electrical" }
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "electrical": {
+            "$ref": "#/$defs/electrical"
+          }
         }
       }
     },
-    "addresses": { "type": "array", "items": { "type": "string", "pattern": "^0x[0-9A-Fa-f]{2}$" } },
-    "requirements": {"type": "array", "minItems": 1, "maxItems": 1, "items": {"const": "dc-motor-driver"}},
-    "provides": {"type": "object", "additionalProperties": false, "required": ["capability", "channels"], "properties": {"capability": {"const": "dc-motor-driver"}, "channels": {"type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": false, "required": ["id", "inputs", "outputs"], "properties": {"id": {"type": "string", "minLength": 1}, "inputs": {"type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": true, "items": {"type": "string", "minLength": 1}}, "outputs": {"type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": true, "items": {"type": "string", "minLength": 1}}}}}}},
-    "controls": {"type": "object", "additionalProperties": false, "required": ["capability", "blocks", "testPercent", "validation"], "properties": {"capability": {"const": "bidirectional-velocity"}, "blocks": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["slider", "hold"]}}, "testPercent": {"type": "integer", "minimum": 1, "maximum": 100}, "validation": {"type": "string"}}},
+    "addresses": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^0x[0-9A-Fa-f]{2}$"
+      }
+    },
+    "requirements": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "enum": [
+          "dc-motor-driver",
+          "dc-motor-switch"
+        ]
+      },
+      "description": "Capability a driver must provide (provides.capability). dc-motor-driver: two inputs per channel, both directions. dc-motor-switch: one input per channel, one direction."
+    },
+    "provides": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capability",
+        "channels"
+      ],
+      "properties": {
+        "capability": {
+          "enum": [
+            "dc-motor-driver",
+            "dc-motor-switch"
+          ]
+        },
+        "channels": {
+          "type": "array",
+          "minItems": 1
+        }
+      },
+      "description": "Inputs reference this component's pin ids in order; outputs label the motor terminals.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "capability": {
+                "const": "dc-motor-driver"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "inputs",
+                    "outputs"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "inputs": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "outputs": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "capability": {
+                "const": "dc-motor-switch"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "channels": {
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "inputs",
+                    "outputs"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "inputs": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 1,
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "outputs": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 1,
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "controls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capability",
+        "blocks",
+        "testPercent",
+        "validation"
+      ],
+      "properties": {
+        "capability": {
+          "enum": [
+            "bidirectional-velocity",
+            "unidirectional-velocity"
+          ],
+          "description": "bidirectional-velocity needs requirements dc-motor-driver; unidirectional-velocity needs dc-motor-switch."
+        },
+        "blocks": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "slider",
+              "hold"
+            ]
+          }
+        },
+        "testPercent": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "validation": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Safety check shown before the first test (e.g. wheels lifted, no propeller)."
+        }
+      }
+    },
     "diagram": {
       "type": "object",
       "additionalProperties": false,
-      "properties": { "symbol": { "type": "string" } }
+      "properties": {
+        "symbol": {
+          "type": "string"
+        }
+      }
     }
   },
   "$defs": {
@@ -59,11 +303,36 @@
       "additionalProperties": false,
       "description": "Used for warnings only (never blocks a deploy).",
       "properties": {
-        "supply": { "type": "array", "items": { "enum": ["3.3V", "5V", "external"] } },
-        "logic": { "type": "array", "items": { "enum": ["3.3V", "5V"] }, "description": "Signal levels it accepts." },
-        "maxCurrentMa": { "type": "number", "description": "Current drawn from a board pin." },
-        "needsResistor": { "type": "boolean" },
-        "notes": { "type": "string" }
+        "supply": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "3.3V",
+              "5V",
+              "external"
+            ]
+          }
+        },
+        "logic": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "3.3V",
+              "5V"
+            ]
+          },
+          "description": "Signal levels it accepts."
+        },
+        "maxCurrentMa": {
+          "type": "number",
+          "description": "Current drawn from a board pin."
+        },
+        "needsResistor": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string"
+        }
       }
     }
   }

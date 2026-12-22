@@ -1,0 +1,32 @@
+{
+  "@context": [
+    "https://www.w3.org/2022/wot/td/v1.1",
+    {
+      "saref": "https://saref.etsi.org/core/",
+      "fb": "https://github.com/fusionbrick/catalog/ns#"
+    }
+  ],
+  "@type": "tm:ThingModel",
+  "id": "urn:fusionbrick:{{EDGE}}:{{PORT}}",
+  "title": "GPIO bridge",
+  "description": "Drive any safe pin from the Live panel, no code. On/off as g<pin>, PWM as p<pin>.",
+  "version": {
+    "model": "1.3.0"
+  },
+  "base": "{{API}}/api/v1/edges/{{EDGE}}/devices/{{PORT}}/",
+  "securityDefinitions": {
+    "bearer": {
+      "scheme": "bearer",
+      "in": "header",
+      "format": "jwt"
+    }
+  },
+  "security": "bearer",
+  "links": [
+    {
+      "rel": "tm:extends",
+      "href": "./fbserial-base.tm.jsonld",
+      "type": "application/tm+json"
+    }
+  ]
+}

@@ -3,11 +3,11 @@
 1. Copy `packages/blink` to `packages/<your-id>` and set `id` to the folder name.
 2. Describe it in `fusionbrick.yaml` (see `schema/package.schema.json`):
    - `boards`: every board profile you tested.
-   - `fields`: every value a user may change. Each one needs a `default`
+   - `settings`: every value a user may change. Each one needs a `default`
      (or `defaults` per board) or `required: true`.
-   - `wiring`: what to connect, pointing at `gpio` fields.
+   - `wiring`: what to connect, pointing at `gpio` settings.
    - `controls` / `outputs`: only with `telemetry: fbserial` (except `camera`),
-     using the same ids/keys your code passes to `fb.onoff`, `fb.level` and
+     using the same keys your code passes to `fb.onoff`, `fb.level` and
      `fb.gauge`. Gauges are described as `outputs` entities (see below).
    - `libs`: PlatformIO libraries pinned to a version (`owner/name@1.2.3`).
    - `operation`: `[usb]` (default) or `[usb, network]` when the firmware keeps
@@ -17,6 +17,7 @@
    wire, what each setting means.
 4. Check it builds on every board:
    ```bash
+   python3 tools/fb.py wot        # regenerate wot/ after any manifest change
    python3 tools/fb.py validate
    python3 tools/fb.py build <your-id> --board <profile>
    ```
@@ -24,7 +25,7 @@
 
 Rules:
 
-- No secrets or personal data in the repo. Use `type: secret` fields.
+- No secrets or personal data in the repo. Use `type: secret` settings.
 - No network calls at build time beyond PlatformIO libraries.
 - Changing a released package: bump `version` (semver).
 - English for code, manifest text and README.
@@ -95,6 +96,23 @@ Each output is an **entity** (`schema/package.schema.json` `$defs/entity`), the 
 | `help`, `group`, `order`, `visible`, `history`, `control` | — | text, Status section, order, shown by default, kept in history + sparkline, FbSerial serve id acting on it |
 
 `fb.py validate` also checks: unique `key` and `name`; `display.min < max`; thresholds order; `counter` ⇔ `total_increasing`; unit is a UCUM code the Studio knows (warning). Shown on the board Status tab automatically; the user may hide, reorder or pin to Live (saved per board, survives reflash).
+
+### `settings` and `controls` (package)
+
+Both are writable entities and share `label`, `help`, `group`, `order`, `visible`, `deviceClass`, `unit` (UCUM) and `display` with `outputs`, plus `min`, `max` and `step`.
+
+| | `settings` | `controls` |
+|---|---|---|
+| What | a value the user configures; saved per board | a command the board obeys now |
+| `key` | `UPPER_CASE` (`#define`) or, with `apply: live`, the `lower_case` id the firmware serves | the id passed to `fb.onoff` / `fb.level` |
+| Widget | from `type`: `bool`, `enum`, `int`, `float`, `string`, `secret`, `gpio` | from `kind`: `switch` (`fb.onoff`) or `number` (`fb.level`, needs `min` and `max`) |
+| Only here | `apply` (`reflash` default, or `live` for `bool`, `int` and `float`), `default`, `defaults` per board, `required`, `options` | — |
+
+Labels for `enum` options go in `display.mappings` (`{VGA: Média}`). An output with `control: <key>` is acted on by that control; when both have the same key they are one value, read and written.
+
+### W3C Web of Things (`wot/`)
+
+`python3 tools/fb.py wot` turns every manifest into a WoT 1.1 Thing Model, and `telemetry/metrics.yaml` into `fbserial-base`, which the others extend. Generated: do not edit; `validate` fails when they are out of date. `python3 tools/fb.py td <pkg>` prints an example Thing Description, the reference for what the API serves for a connected board.
 
 ### Standard metrics (`telemetry/metrics.yaml`)
 

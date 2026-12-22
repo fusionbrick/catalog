@@ -1,0 +1,228 @@
+{
+  "@context": [
+    "https://www.w3.org/2022/wot/td/v1.1",
+    {
+      "saref": "https://saref.etsi.org/core/",
+      "fb": "https://github.com/fusionbrick/catalog/ns#"
+    }
+  ],
+  "@type": "tm:ThingModel",
+  "id": "urn:fusionbrick:{{EDGE}}:{{PORT}}",
+  "title": "FbSerial",
+  "description": "Métricas que toda placa com FusionBrickTelemetry pode publicar.",
+  "version": {
+    "model": "2.0.0"
+  },
+  "base": "{{API}}/api/v1/edges/{{EDGE}}/devices/{{PORT}}/",
+  "securityDefinitions": {
+    "bearer": {
+      "scheme": "bearer",
+      "in": "header",
+      "format": "jwt"
+    }
+  },
+  "security": "bearer",
+  "properties": {
+    "uptime_s": {
+      "title": "Ligada há",
+      "unit": "s",
+      "fb:deviceClass": "duration",
+      "fb:stateClass": "measurement",
+      "fb:group": "Sistema",
+      "type": "number",
+      "fb:metric": "system.uptime",
+      "readOnly": true
+    },
+    "boot_count": {
+      "title": "Reinícios",
+      "description": "Desde a última vez ligada na energia.",
+      "unit": "{boot}",
+      "fb:stateClass": "total_increasing",
+      "fb:group": "Sistema",
+      "type": "integer",
+      "fb:metric": "fb.boot.count",
+      "readOnly": true
+    },
+    "temp_c": {
+      "title": "Temperatura do chip",
+      "@type": "saref:Temperature",
+      "unit": "Cel",
+      "fb:deviceClass": "temperature",
+      "fb:stateClass": "measurement",
+      "fb:group": "Sistema",
+      "type": "number",
+      "fb:metric": "hw.temperature",
+      "fb:history": true,
+      "readOnly": true
+    },
+    "cpu_mhz": {
+      "title": "Clock",
+      "unit": "MHz",
+      "fb:deviceClass": "frequency",
+      "fb:stateClass": "measurement",
+      "fb:category": "diagnostic",
+      "fb:group": "Sistema",
+      "type": "number",
+      "fb:metric": "system.cpu.frequency",
+      "readOnly": true
+    },
+    "tasks": {
+      "title": "Tarefas",
+      "unit": "{task}",
+      "fb:stateClass": "measurement",
+      "fb:category": "diagnostic",
+      "fb:group": "Sistema",
+      "type": "number",
+      "fb:metric": "fb.process.count",
+      "readOnly": true
+    },
+    "heap_free_b": {
+      "title": "Memória livre",
+      "unit": "By",
+      "fb:deviceClass": "data_size",
+      "fb:stateClass": "measurement",
+      "fb:group": "Memória",
+      "type": "number",
+      "fb:metric": "system.memory.usage",
+      "fb:history": true,
+      "readOnly": true
+    },
+    "heap_size_b": {
+      "title": "Memória total",
+      "unit": "By",
+      "fb:deviceClass": "data_size",
+      "fb:stateClass": "measurement",
+      "fb:category": "diagnostic",
+      "fb:group": "Memória",
+      "type": "number",
+      "fb:metric": "system.memory.limit",
+      "readOnly": true
+    },
+    "heap_used_pct": {
+      "title": "Memória em uso",
+      "unit": "%",
+      "fb:stateClass": "measurement",
+      "fb:group": "Memória",
+      "type": "number",
+      "fb:metric": "system.memory.utilization",
+      "readOnly": true
+    },
+    "heap_min_free_b": {
+      "title": "Menor memória livre",
+      "description": "Pior momento desde o boot.",
+      "unit": "By",
+      "fb:deviceClass": "data_size",
+      "fb:stateClass": "measurement",
+      "fb:category": "diagnostic",
+      "fb:group": "Memória",
+      "type": "number",
+      "fb:metric": "fb.memory.free.min",
+      "readOnly": true
+    },
+    "heap_max_alloc_b": {
+      "title": "Maior bloco livre",
+      "description": "Abaixo de ~40 KB conexões seguras (TLS) falham.",
+      "unit": "By",
+      "fb:deviceClass": "data_size",
+      "fb:stateClass": "measurement",
+      "fb:category": "diagnostic",
+      "fb:group": "Memória",
+      "type": "number",
+      "fb:metric": "fb.memory.largest_free_block",
+      "readOnly": true
+    },
+    "psram_free_b": {
+      "title": "PSRAM livre",
+      "unit": "By",
+      "fb:deviceClass": "data_size",
+      "fb:stateClass": "measurement",
+      "fb:category": "diagnostic",
+      "fb:group": "Memória",
+      "type": "number",
+      "fb:metric": "fb.memory.psram.free",
+      "readOnly": true
+    },
+    "loop_rate_hz": {
+      "title": "Voltas do loop",
+      "unit": "/s",
+      "fb:deviceClass": "frequency",
+      "fb:stateClass": "measurement",
+      "fb:group": "Desempenho",
+      "type": "number",
+      "fb:metric": "fb.loop.rate",
+      "readOnly": true
+    },
+    "loop_max_ms": {
+      "title": "Pior volta do loop",
+      "unit": "ms",
+      "fb:deviceClass": "duration",
+      "fb:stateClass": "measurement",
+      "fb:group": "Desempenho",
+      "type": "number",
+      "fb:metric": "fb.loop.duration.max",
+      "readOnly": true
+    },
+    "loop_stack_free_b": {
+      "title": "Pilha livre do loop",
+      "unit": "By",
+      "fb:deviceClass": "data_size",
+      "fb:stateClass": "measurement",
+      "fb:category": "diagnostic",
+      "fb:group": "Desempenho",
+      "type": "number",
+      "fb:metric": "fb.loop.stack.free",
+      "readOnly": true
+    },
+    "rssi": {
+      "title": "Sinal Wi-Fi",
+      "unit": "dB[mW]",
+      "fb:deviceClass": "signal_strength",
+      "fb:stateClass": "measurement",
+      "fb:category": "diagnostic",
+      "fb:group": "Rede",
+      "type": "number",
+      "fb:metric": "fb.network.signal_strength",
+      "readOnly": true
+    }
+  },
+  "events": {
+    "boot": {
+      "title": "Placa iniciou",
+      "description": "Publicado a cada boot, com o motivo do reinício anterior.",
+      "data": {
+        "type": "object",
+        "properties": {
+          "reset_reason": {
+            "type": "string"
+          },
+          "boot_count": {
+            "type": "integer"
+          },
+          "unstable_boots": {
+            "type": "integer"
+          },
+          "safe_mode": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  "tm:optional": [
+    "/properties/uptime_s",
+    "/properties/boot_count",
+    "/properties/temp_c",
+    "/properties/cpu_mhz",
+    "/properties/tasks",
+    "/properties/heap_free_b",
+    "/properties/heap_size_b",
+    "/properties/heap_used_pct",
+    "/properties/heap_min_free_b",
+    "/properties/heap_max_alloc_b",
+    "/properties/psram_free_b",
+    "/properties/loop_rate_hz",
+    "/properties/loop_max_ms",
+    "/properties/loop_stack_free_b",
+    "/properties/rssi"
+  ]
+}

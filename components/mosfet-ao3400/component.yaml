@@ -1,0 +1,19 @@
+# Fonte: datasheet AO3400A, Alpha & Omega Semiconductor (aosmd.com/pdfs/datasheet/AO3400A.pdf).
+# Valores nominais do datasheet, não medidos: Vds 30 V, Id 5,7 A, Rds(on) < 52 mΩ com Vgs 2,5 V, Vgs(th) 0,65 a 1,45 V.
+schema: 1
+id: mosfet-ao3400
+name: MOSFET AO3400
+summary: MOSFET canal N (SOT-23) que liga e dosa uma carga pelo lado do GND, com PWM de 3,3 V.
+category: driver
+pins:
+  - { id: gate, label: G, connects: pwm }
+  - { id: drain, label: D, connects: motor-output }
+  - { id: source, label: S, connects: ground }
+electrical:
+  logic: [3.3V]
+  needsResistor: true
+  notes: Um sentido só. Ligue o motor entre o positivo da bateria e o dreno, com um diodo (1N5819) em paralelo com o motor, catodo no positivo. Use 10 kΩ do gate ao GND para o motor não disparar no boot. Una o GND da bateria ao da placa.
+provides:
+  capability: dc-motor-switch
+  channels:
+    - { id: M, inputs: [gate], outputs: [D] }

@@ -1,0 +1,48 @@
+{
+  "@context": [
+    "https://www.w3.org/2022/wot/td/v1.1",
+    {
+      "saref": "https://saref.etsi.org/core/",
+      "fb": "https://github.com/fusionbrick/catalog/ns#"
+    }
+  ],
+  "@type": "tm:ThingModel",
+  "id": "urn:fusionbrick:{{EDGE}}:{{PORT}}",
+  "title": "LED control",
+  "description": "Turn an LED on and off from the Live panel.",
+  "version": {
+    "model": "1.2.0"
+  },
+  "base": "{{API}}/api/v1/edges/{{EDGE}}/devices/{{PORT}}/",
+  "securityDefinitions": {
+    "bearer": {
+      "scheme": "bearer",
+      "in": "header",
+      "format": "jwt"
+    }
+  },
+  "security": "bearer",
+  "links": [
+    {
+      "rel": "tm:extends",
+      "href": "./fbserial-base.tm.jsonld",
+      "type": "application/tm+json"
+    }
+  ],
+  "properties": {
+    "led": {
+      "title": "LED",
+      "type": "boolean",
+      "fb:metric": "fb.led.state",
+      "@type": "saref:OnOffState"
+    },
+    "LED_PIN": {
+      "title": "LED pin",
+      "fb:category": "config",
+      "type": "integer",
+      "fb:apply": "reflash",
+      "default": 2,
+      "fb:gpio": true
+    }
+  }
+}
