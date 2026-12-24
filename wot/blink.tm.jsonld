@@ -1,0 +1,46 @@
+{
+  "@context": [
+    "https://www.w3.org/2022/wot/td/v1.1",
+    {
+      "saref": "https://saref.etsi.org/core/",
+      "fb": "https://github.com/fusionbrick/catalog/ns#"
+    }
+  ],
+  "@type": "tm:ThingModel",
+  "id": "urn:fusionbrick:{{EDGE}}:{{PORT}}",
+  "title": "Blink",
+  "description": "Blinks an LED at a configurable interval.",
+  "version": {
+    "model": "1.2.0"
+  },
+  "base": "{{API}}/api/v1/edges/{{EDGE}}/devices/{{PORT}}/",
+  "securityDefinitions": {
+    "bearer": {
+      "scheme": "bearer",
+      "in": "header",
+      "format": "jwt"
+    }
+  },
+  "security": "bearer",
+  "properties": {
+    "LED_PIN": {
+      "title": "LED pin",
+      "description": "Built-in LED is GPIO 2 on ESP32 DevKits and pin 13 on Arduino.",
+      "fb:category": "config",
+      "type": "integer",
+      "fb:apply": "reflash",
+      "default": 2,
+      "fb:gpio": true
+    },
+    "BLINK_MS": {
+      "title": "Interval",
+      "unit": "ms",
+      "fb:category": "config",
+      "type": "integer",
+      "minimum": 50,
+      "maximum": 10000,
+      "fb:apply": "reflash",
+      "default": 500
+    }
+  }
+}

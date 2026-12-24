@@ -1,0 +1,38 @@
+# Sources: see sources.md
+schema: 1
+id: seeed-xiao-esp32s3
+name: Seeed Studio XIAO ESP32S3
+vendor: Seeed Studio
+chip: esp32s3
+logic: 3.3V
+usb:
+- {vendorId: 303a, productId: '1001', chip: ESP32-S3 USB Serial/JTAG, note: native USB-C port; same identity on every ESP32-S3 board}
+flash:
+  runner: esptool
+  baud: 460800
+monitor:
+  baud: 115200
+platformio:
+  platform: espressif32
+  board: seeed_xiao_esp32s3
+  env: xiao_esp32s3
+builtin:
+  led: 21
+headers:
+- {id: L, pins: 7}
+- {id: R, pins: 7}
+pins:
+  - {name: D0, gpio: 1, header: L, position: 1, caps: [gpio, pwm, adc, touch]}
+  - {name: D1, gpio: 2, header: L, position: 2, caps: [gpio, pwm, adc, touch]}
+  - {name: D2, gpio: 3, header: L, position: 3, caps: [gpio, pwm, adc, touch, strapping]}
+  - {name: D3, gpio: 4, header: L, position: 4, caps: [gpio, pwm, adc, touch]}
+  - {name: D4, gpio: 5, header: L, position: 5, caps: [gpio, pwm, adc, touch], notes: default I2C SDA}
+  - {name: D5, gpio: 6, header: L, position: 6, caps: [gpio, pwm, adc, touch], notes: default I2C SCL}
+  - {name: D6, gpio: 43, header: L, position: 7, caps: [gpio, pwm, uart-tx]}
+  - {name: 5V, header: R, position: 1, caps: [power-5v], notes: VBUS from the USB-C port}
+  - {name: GND, header: R, position: 2, caps: [ground]}
+  - {name: 3V3, header: R, position: 3, caps: [power-3v3]}
+  - {name: D10, gpio: 9, header: R, position: 4, caps: [gpio, pwm, adc, touch], notes: default SPI MOSI}
+  - {name: D9, gpio: 8, header: R, position: 5, caps: [gpio, pwm, adc, touch], notes: default SPI MISO}
+  - {name: D8, gpio: 7, header: R, position: 6, caps: [gpio, pwm, adc, touch], notes: default SPI SCK}
+  - {name: D7, gpio: 44, header: R, position: 7, caps: [gpio, pwm, uart-rx]}

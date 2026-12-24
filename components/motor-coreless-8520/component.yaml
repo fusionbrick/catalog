@@ -1,0 +1,20 @@
+# Fonte: anúncios de fabricantes genéricos (sem datasheet oficial). Valores nominais, não medidos:
+# corpo Ø8,5 × 20 mm, eixo Ø1,0 mm, 3,7 V (1S), cerca de 5 g. Corrente e rotação variam por lote.
+# Vendido em pares: sentido horário (fios vermelho e azul) e anti-horário (fios branco e preto).
+schema: 1
+id: motor-coreless-8520
+name: Motor coreless 8520
+summary: Motor DC escovado sem núcleo, de 8,5 × 20 mm, para 3,7 V. Gira num sentido só.
+category: actuator
+pins:
+  - { id: terminal_pos, label: Positivo, connects: power }
+  - { id: terminal_neg, label: Negativo, connects: motor-output }
+electrical:
+  supply: [external]
+  notes: Nunca ligue num pino da placa. Positivo direto na bateria 1S; negativo no dreno de um MOSFET (mosfet-ao3400). Pico de alguns ampères na partida.
+requirements: [dc-motor-switch]
+controls:
+  capability: unidirectional-velocity
+  blocks: [slider, hold]
+  testPercent: 20
+  validation: Teste só sem hélice, com o motor preso. Confirme que gira e para ao soltar.

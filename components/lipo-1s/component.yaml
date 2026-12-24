@@ -1,0 +1,13 @@
+# Fonte: valores nominais de célula LiPo 1S genérica, não medidos: 3,7 V nominal, 4,2 V cheia, corte em 3,0 V.
+# Capacidade e descarga (C) variam por modelo; para 4 motores coreless use 600 mAh com 30C ou mais.
+schema: 1
+id: lipo-1s
+name: Bateria LiPo 1S
+summary: Célula de lítio polímero de 3,7 V, com conector JST PH 2.0 ou similar.
+category: power
+pins:
+  - { id: positive, label: "+", connects: power }
+  - { id: negative, label: "-", connects: ground }
+electrical:
+  supply: [external]
+  notes: De 4,2 V (cheia) a 3,0 V (vazia). Não alimenta o pino 3V3 direto, passe por um regulador. Carregue só com carregador de LiPo 1S, nunca deixe em curto e pare de usar se estufar.

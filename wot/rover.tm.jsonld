@@ -1,0 +1,107 @@
+{
+  "@context": [
+    "https://www.w3.org/2022/wot/td/v1.1",
+    {
+      "saref": "https://saref.etsi.org/core/",
+      "fb": "https://github.com/fusionbrick/catalog/ns#"
+    }
+  ],
+  "@type": "tm:ThingModel",
+  "id": "urn:fusionbrick:{{EDGE}}:{{PORT}}",
+  "title": "Two-motor rover",
+  "description": "Drive a two-wheel rover from the Live panel with an H-bridge.",
+  "version": {
+    "model": "1.2.0"
+  },
+  "base": "{{API}}/api/v1/edges/{{EDGE}}/devices/{{PORT}}/",
+  "securityDefinitions": {
+    "bearer": {
+      "scheme": "bearer",
+      "in": "header",
+      "format": "jwt"
+    }
+  },
+  "security": "bearer",
+  "links": [
+    {
+      "rel": "tm:extends",
+      "href": "./fbserial-base.tm.jsonld",
+      "type": "application/tm+json"
+    }
+  ],
+  "properties": {
+    "motor_left": {
+      "title": "Motor esquerdo",
+      "unit": "%",
+      "fb:stateClass": "measurement",
+      "type": "number",
+      "fb:metric": "fb.motor.left.duty",
+      "minimum": -100,
+      "maximum": 100
+    },
+    "motor_right": {
+      "title": "Motor direito",
+      "unit": "%",
+      "fb:stateClass": "measurement",
+      "type": "number",
+      "fb:metric": "fb.motor.right.duty",
+      "minimum": -100,
+      "maximum": 100
+    },
+    "led": {
+      "title": "LED",
+      "@type": "saref:OnOffState",
+      "type": "boolean"
+    },
+    "LED_PIN": {
+      "title": "Status LED pin",
+      "fb:category": "config",
+      "type": "integer",
+      "fb:apply": "reflash",
+      "default": 2,
+      "fb:gpio": true
+    },
+    "LEFT_PWM_PIN": {
+      "title": "Left motor PWM",
+      "fb:category": "config",
+      "type": "integer",
+      "fb:apply": "reflash",
+      "default": 25,
+      "fb:gpio": true
+    },
+    "LEFT_DIR_PIN": {
+      "title": "Left motor direction",
+      "fb:category": "config",
+      "type": "integer",
+      "fb:apply": "reflash",
+      "default": 27,
+      "fb:gpio": true
+    },
+    "RIGHT_PWM_PIN": {
+      "title": "Right motor PWM",
+      "fb:category": "config",
+      "type": "integer",
+      "fb:apply": "reflash",
+      "default": 26,
+      "fb:gpio": true
+    },
+    "RIGHT_DIR_PIN": {
+      "title": "Right motor direction",
+      "fb:category": "config",
+      "type": "integer",
+      "fb:apply": "reflash",
+      "default": 14,
+      "fb:gpio": true
+    },
+    "PWM_HZ": {
+      "title": "PWM frequency",
+      "unit": "Hz",
+      "fb:category": "config",
+      "type": "integer",
+      "minimum": 1000,
+      "maximum": 40000,
+      "fb:apply": "reflash",
+      "default": 20000
+    }
+  }
+}
