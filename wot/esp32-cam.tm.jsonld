@@ -8,10 +8,10 @@
   ],
   "@type": "tm:ThingModel",
   "id": "urn:fusionbrick:{{EDGE}}:{{PORT}}",
-  "title": "Camera (ESP32-CAM)",
-  "description": "Live video from the ESP32-CAM on your Wi-Fi, viewed in the Studio and the app through the Pi.",
+  "title": "Câmera (ESP32-CAM)",
+  "description": "Vídeo ao vivo da ESP32-CAM pelo seu Wi-Fi. Você assiste no Studio e no app, através do Pi.",
   "version": {
-    "model": "1.2.0"
+    "model": "1.2.1"
   },
   "base": "{{API}}/api/v1/edges/{{EDGE}}/devices/{{PORT}}/",
   "securityDefinitions": {

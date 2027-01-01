@@ -1,8 +1,8 @@
 schema: 2
 id: rover
-name: Two-motor rover
-summary: Drive a two-wheel rover from the Live panel with an H-bridge.
-version: 1.2.0
+name: Rover de dois motores
+summary: Dirija um rover de duas rodas pelo Ao vivo, com uma ponte H.
+version: 1.2.1
 category: robotics
 tags: [motors, h-bridge, controls, live]
 license: MIT
@@ -14,27 +14,27 @@ outputs:
   - {key: motor_right, name: fb.motor.right.duty, kind: sensor, label: Motor direito, unit: "%", stateClass: measurement, display: {min: -100, max: 100}, control: motor_right, order: 1}
 settings:
   - key: LED_PIN
-    label: Status LED pin
+    label: Pino do LED de status
     type: gpio
     default: 2
   - key: LEFT_PWM_PIN
-    label: Left motor PWM
+    label: PWM do motor esquerdo
     type: gpio
     default: 25
   - key: LEFT_DIR_PIN
-    label: Left motor direction
+    label: Direção do motor esquerdo
     type: gpio
     default: 27
   - key: RIGHT_PWM_PIN
-    label: Right motor PWM
+    label: PWM do motor direito
     type: gpio
     default: 26
   - key: RIGHT_DIR_PIN
-    label: Right motor direction
+    label: Direção do motor direito
     type: gpio
     default: 14
   - key: PWM_HZ
-    label: PWM frequency
+    label: Frequência do PWM
     type: int
     unit: Hz
     default: 20000
@@ -46,7 +46,7 @@ wiring:
     pins: { anode: LED_PIN }
   - id: bridge
     component: motor-driver
-    label: H-bridge (TB6612 / L298N)
+    label: Ponte H (TB6612 / L298N)
     pins: { pwm_a: LEFT_PWM_PIN, dir_a: LEFT_DIR_PIN, pwm_b: RIGHT_PWM_PIN, dir_b: RIGHT_DIR_PIN }
 controls:
   - key: led
@@ -54,13 +54,13 @@ controls:
     label: LED
   - key: motor_left
     kind: number
-    label: Left motor
+    label: Motor esquerdo
     min: -100
     max: 100
     unit: "%"
   - key: motor_right
     kind: number
-    label: Right motor
+    label: Motor direito
     min: -100
     max: 100
     unit: "%"
