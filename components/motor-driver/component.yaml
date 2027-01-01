@@ -1,17 +1,17 @@
 schema: 1
 id: motor-driver
-name: Dual H-bridge motor driver
-summary: Drives two DC motors; PWM sets speed, direction pins set the sign.
+name: Ponte H de dois motores
+summary: Aciona dois motores DC. O PWM define a velocidade e os pinos DIR, o sentido.
 category: driver
 pins:
   - { id: pwm_a, label: PWM A, connects: pwm }
   - { id: dir_a, label: DIR A, connects: gpio-out }
   - { id: pwm_b, label: PWM B, connects: pwm }
   - { id: dir_b, label: DIR B, connects: gpio-out }
-  - { id: vm, label: Motor supply, connects: power }
+  - { id: vm, label: Alimentação dos motores, connects: power }
   - { id: gnd, label: GND, connects: ground }
 electrical: { supply: [external], logic: [3.3V, 5V] }
 variants:
-  - { id: tb6612, name: TB6612FNG, notes: "Also needs STBY high; AIN1/AIN2 per channel (DIR here is AIN1, AIN2 tied inverted)." }
-  - { id: l298n, name: L298N module, notes: Drops ~2 V; use ENA/ENB as PWM. }
+  - { id: tb6612, name: TB6612FNG, notes: "Também precisa de STBY em nível alto. Cada canal usa AIN1 e AIN2: aqui DIR é o AIN1, com o AIN2 ligado invertido." }
+  - { id: l298n, name: Módulo L298N, notes: Perde cerca de 2 V. Use ENA e ENB como PWM. }
 diagram: { symbol: motor-driver }

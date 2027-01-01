@@ -1,11 +1,11 @@
 schema: 1
 id: sensor
-name: Analog sensor
-summary: Generic analog sensor (potentiometer, LDR divider, soil moisture…).
+name: Sensor analógico
+summary: "Sensor analógico genérico: potenciômetro, LDR com divisor, umidade do solo…"
 category: sensor
 pins:
   - { id: out, label: OUT, connects: adc }
   - { id: vcc, label: VCC, connects: power }
   - { id: gnd, label: GND, connects: ground }
-electrical: { supply: [3.3V, 5V], notes: On 3.3 V boards keep OUT at or below 3.3 V. }
+electrical: { supply: [3.3V, 5V], notes: "Em placas de 3,3 V, mantenha OUT em no máximo 3,3 V." }
 diagram: { symbol: sensor }

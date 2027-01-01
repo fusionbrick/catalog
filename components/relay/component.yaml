@@ -1,14 +1,14 @@
 schema: 1
 id: relay
-name: Relay module
-summary: Relay board with transistor driver; switches loads isolated from the board.
+name: Módulo relé
+summary: Módulo com transistor de acionamento. Liga e desliga cargas isoladas da placa.
 category: actuator
 pins:
   - { id: signal, label: IN, connects: gpio-out }
   - { id: vcc, label: VCC, connects: power }
   - { id: gnd, label: GND, connects: ground }
-electrical: { supply: [5V], logic: [3.3V, 5V], notes: Some 5 V modules do not switch reliably from 3.3 V logic. }
+electrical: { supply: [5V], logic: [3.3V, 5V], notes: "Alguns módulos de 5 V não acionam bem com sinal de 3,3 V." }
 variants:
-  - { id: 5v-1ch, name: 5 V single channel }
-  - { id: 3v3-1ch, name: 3.3 V single channel, electrical: { supply: [3.3V], logic: [3.3V] } }
+  - { id: 5v-1ch, name: "5 V, um canal" }
+  - { id: 3v3-1ch, name: "3,3 V, um canal", electrical: { supply: [3.3V], logic: [3.3V] } }
 diagram: { symbol: relay }

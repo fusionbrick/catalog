@@ -1,9 +1,9 @@
 schema: 1
 id: button
-name: Push button
-summary: Momentary switch to GND; use the internal pull-up (INPUT_PULLUP).
+name: Botão
+summary: Botão de pulso ligado ao GND. Use o pull-up interno (INPUT_PULLUP).
 category: input
 pins:
-  - { id: signal, label: Signal, connects: gpio-in }
+  - { id: signal, label: Sinal, connects: gpio-in }
   - { id: gnd, label: GND, connects: ground }
 diagram: { symbol: button }

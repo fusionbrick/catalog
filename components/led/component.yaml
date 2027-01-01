@@ -1,10 +1,10 @@
 schema: 1
 id: led
 name: LED
-summary: Single-color LED. Needs a series resistor (220–330 Ω).
+summary: LED de uma cor. Precisa de um resistor em série (220 a 330 Ω).
 category: output
 pins:
-  - { id: anode, label: Anode (+), connects: gpio-out }
-  - { id: cathode, label: Cathode (−), connects: ground }
+  - { id: anode, label: Anodo (+), connects: gpio-out }
+  - { id: cathode, label: Catodo (−), connects: ground }
 electrical: { supply: [3.3V, 5V], maxCurrentMa: 20, needsResistor: true }
 diagram: { symbol: led }
