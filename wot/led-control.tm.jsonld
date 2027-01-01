@@ -8,10 +8,10 @@
   ],
   "@type": "tm:ThingModel",
   "id": "urn:fusionbrick:{{EDGE}}:{{PORT}}",
-  "title": "LED control",
-  "description": "Turn an LED on and off from the Live panel.",
+  "title": "Controle de LED",
+  "description": "Ligue e desligue um LED pelo Ao vivo.",
   "version": {
-    "model": "1.2.0"
+    "model": "1.2.1"
   },
   "base": "{{API}}/api/v1/edges/{{EDGE}}/devices/{{PORT}}/",
   "securityDefinitions": {
@@ -37,7 +37,7 @@
       "@type": "saref:OnOffState"
     },
     "LED_PIN": {
-      "title": "LED pin",
+      "title": "Pino do LED",
       "fb:category": "config",
       "type": "integer",
       "fb:apply": "reflash",

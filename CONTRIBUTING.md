@@ -28,7 +28,9 @@ Rules:
 - No secrets or personal data in the repo. Use `type: secret` settings.
 - No network calls at build time beyond PlatformIO libraries.
 - Changing a released package: bump `version` (semver).
-- English for code, manifest text and README.
+- English for code and README. Brazilian Portuguese for the text people read in
+  the Studio: `name`, `summary`, `label`, `help` and `notes` in packages and
+  components.
 
 # Adding a board
 

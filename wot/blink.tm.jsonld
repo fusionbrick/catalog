@@ -8,10 +8,10 @@
   ],
   "@type": "tm:ThingModel",
   "id": "urn:fusionbrick:{{EDGE}}:{{PORT}}",
-  "title": "Blink",
-  "description": "Blinks an LED at a configurable interval.",
+  "title": "Pisca-pisca",
+  "description": "Pisca um LED no intervalo que você escolher.",
   "version": {
-    "model": "1.2.0"
+    "model": "1.2.1"
   },
   "base": "{{API}}/api/v1/edges/{{EDGE}}/devices/{{PORT}}/",
   "securityDefinitions": {
@@ -24,8 +24,8 @@
   "security": "bearer",
   "properties": {
     "LED_PIN": {
-      "title": "LED pin",
-      "description": "Built-in LED is GPIO 2 on ESP32 DevKits and pin 13 on Arduino.",
+      "title": "Pino do LED",
+      "description": "O LED da própria placa fica no GPIO 2 nas ESP32 DevKit e no pino 13 no Arduino.",
       "fb:category": "config",
       "type": "integer",
       "fb:apply": "reflash",
@@ -33,7 +33,7 @@
       "fb:gpio": true
     },
     "BLINK_MS": {
-      "title": "Interval",
+      "title": "Intervalo",
       "unit": "ms",
       "fb:category": "config",
       "type": "integer",

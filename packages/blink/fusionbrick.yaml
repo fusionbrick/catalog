@@ -1,8 +1,8 @@
 schema: 2
 id: blink
-name: Blink
-summary: Blinks an LED at a configurable interval.
-version: 1.2.0
+name: Pisca-pisca
+summary: Pisca um LED no intervalo que você escolher.
+version: 1.2.1
 category: basics
 tags: [led, gpio, starter]
 license: MIT
@@ -11,13 +11,13 @@ boards: [esp32-devkitc, esp32-doit, arduino-uno-r3, arduino-mega-2560-r3]
 telemetry: none
 settings:
   - key: LED_PIN
-    label: LED pin
+    label: Pino do LED
     type: gpio
     default: 2
     defaults: { arduino-uno-r3: 13, arduino-mega-2560-r3: 13 }
-    help: Built-in LED is GPIO 2 on ESP32 DevKits and pin 13 on Arduino.
+    help: O LED da própria placa fica no GPIO 2 nas ESP32 DevKit e no pino 13 no Arduino.
   - key: BLINK_MS
-    label: Interval
+    label: Intervalo
     type: int
     unit: ms
     default: 500
@@ -26,5 +26,5 @@ settings:
 wiring:
   - id: led
     component: led
-    label: Status LED
+    label: LED de status
     pins: { anode: LED_PIN }

@@ -8,10 +8,10 @@
   ],
   "@type": "tm:ThingModel",
   "id": "urn:fusionbrick:{{EDGE}}:{{PORT}}",
-  "title": "Two-motor rover",
-  "description": "Drive a two-wheel rover from the Live panel with an H-bridge.",
+  "title": "Rover de dois motores",
+  "description": "Dirija um rover de duas rodas pelo Ao vivo, com uma ponte H.",
   "version": {
-    "model": "1.2.0"
+    "model": "1.2.1"
   },
   "base": "{{API}}/api/v1/edges/{{EDGE}}/devices/{{PORT}}/",
   "securityDefinitions": {
@@ -54,7 +54,7 @@
       "type": "boolean"
     },
     "LED_PIN": {
-      "title": "Status LED pin",
+      "title": "Pino do LED de status",
       "fb:category": "config",
       "type": "integer",
       "fb:apply": "reflash",
@@ -62,7 +62,7 @@
       "fb:gpio": true
     },
     "LEFT_PWM_PIN": {
-      "title": "Left motor PWM",
+      "title": "PWM do motor esquerdo",
       "fb:category": "config",
       "type": "integer",
       "fb:apply": "reflash",
@@ -70,7 +70,7 @@
       "fb:gpio": true
     },
     "LEFT_DIR_PIN": {
-      "title": "Left motor direction",
+      "title": "Direção do motor esquerdo",
       "fb:category": "config",
       "type": "integer",
       "fb:apply": "reflash",
@@ -78,7 +78,7 @@
       "fb:gpio": true
     },
     "RIGHT_PWM_PIN": {
-      "title": "Right motor PWM",
+      "title": "PWM do motor direito",
       "fb:category": "config",
       "type": "integer",
       "fb:apply": "reflash",
@@ -86,7 +86,7 @@
       "fb:gpio": true
     },
     "RIGHT_DIR_PIN": {
-      "title": "Right motor direction",
+      "title": "Direção do motor direito",
       "fb:category": "config",
       "type": "integer",
       "fb:apply": "reflash",
@@ -94,7 +94,7 @@
       "fb:gpio": true
     },
     "PWM_HZ": {
-      "title": "PWM frequency",
+      "title": "Frequência do PWM",
       "unit": "Hz",
       "fb:category": "config",
       "type": "integer",
